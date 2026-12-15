@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Script to Video</title>
-<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:40px 20px;background:#f4f4f4;color:#000;font:18px Calibri,Carlito,Arial,sans-serif}
@@ -30,14 +30,14 @@ canvas,video{width:100%;border:2px solid #000;border-radius:10px;display:block;m
 video{display:none}
 </style></head><body><main>
 <h1>Script to Video</h1>
-<p class="sub">Turn a simple script into a clean black-and-white video.</p>
+<p class="sub">Turn a simple script into a Discord-style message video.</p>
 <div class="card">
 <label>Script</label>
-<p style="margin:0 0 12px;font-size:16px">One line per entry: <code>seconds|Speaker|text</code> &nbsp;Leave Speaker empty to reuse the previous one.</p>
+<p style="margin:0 0 12px;font-size:16px">One line per entry: <code>seconds|Speaker|time|text</code> &nbsp;Leave Speaker or time empty to reuse the previous one. Time like <code>7:01 PM</code> shows as "Today at 7:01 PM".</p>
 <input type="file" id="f" accept=".txt,text/plain">
-<textarea id="s">2|Person 1|Hello
-1||How are you?
-3|Person 2|Good how are you?</textarea>
+<textarea id="s">2|Zoro|7:01 PM|You stole the witch's diary? 💀
+3||7:01 PM|You are actually going to die today 😑
+3|Nami|7:02 PM|Good how are you?</textarea>
 </div>
 <div class="card">
 <div class="row">
@@ -50,35 +50,36 @@ video{display:none}
 <canvas id="c" width="1280" height="720"></canvas><video id="v" controls playsinline></video>
 </div>
 <script>
-const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),F="Calibri,Carlito,Arial,sans-serif";
+const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),F="Inter,Calibri,Carlito,Arial,sans-serif";
 const say=t=>$('m').textContent=t;
 let url='',ext='webm';
 $('f').onchange=async e=>{if(e.target.files[0])$('s').value=await e.target.files[0].text()};
 function parse(s){
- let t=0,p='',a=[];
+ let t=0,p='',tm='',a=[];
  s.split(/\r?\n/).forEach((l,i)=>{
   if(!l.trim())return;
-  const m=l.match(/^\s*(\d+(?:\.\d+)?)\s*\|([^|]*)\|(.*)$/);
-  if(!m)throw Error('Line '+(i+1)+' should look like: 2|Name|text');
-  const d=+m[1];p=m[2].trim()||p;
+  const m=l.match(/^\s*(\d+(?:\.\d+)?)\s*\|([^|]*)\|([^|]*)\|(.*)$/);
+  if(!m)throw Error('Line '+(i+1)+' should look like: 2|Name|7:01 PM|text');
+  const d=+m[1];p=m[2].trim()||p;tm=m[3].trim()||tm;
   if(!p)throw Error('Line '+(i+1)+' needs a speaker');
   if(!(d>0))throw Error('Line '+(i+1)+' needs a duration above 0');
-  a.push({t,sp:p,tx:m[3].trim()});t+=d;
+  a.push({t,sp:p,tm:/^\d{1,2}:\d{2}/.test(tm)?'Today at '+tm:tm,tx:m[4].trim()});t+=d;
  });
  if(!a.length)throw Error('Script is empty');
  return{a,end:t};
 }
 function wrap(s,f,w){x.font=f;let r=[],k='';for(const o of s.split(/\s+/)){const n=k?k+' '+o:o;if(x.measureText(n).width>w&&k){r.push(k);k=o}else k=n}r.push(k);return r}
 function draw(it){
- x.fillStyle='#fff';x.fillRect(0,0,1280,720);
- x.strokeStyle='#000';x.lineWidth=6;x.strokeRect(24,24,1232,672);
+ const g=x.createLinearGradient(0,0,0,720);g.addColorStop(0,'#0c1018');g.addColorStop(1,'#171c2b');
+ x.fillStyle=g;x.fillRect(0,0,1280,720);
  if(!it)return;
- x.fillStyle='#000';x.textAlign='center';
- const nf='bold 68px '+F,tf='52px '+F,n=wrap(it.sp,nf,1000),t=wrap(it.tx,tf,1000);
- let y=(720-(n.length*84+50+t.length*68))/2+60;
- x.font=nf;n.forEach(l=>{x.fillText(l,640,y);y+=84});
- x.fillRect(590,y-48,100,6);y+=36;
- x.font=tf;t.forEach(l=>{x.fillText(l,640,y);y+=68});
+ const tf='400 52px '+F,L=wrap(it.tx,tf,980),H=76,LH=64,top=34,h=top+H+L.length*LH+34,y0=(720-h)/2;
+ x.fillStyle='#33383c';x.fillRect(0,y0,1280,h);
+ x.fillStyle='#fff';x.beginPath();x.arc(40+95,y0+top+95,95,0,7);x.fill();
+ x.textAlign='left';x.textBaseline='alphabetic';
+ let y=y0+top+56;x.font='700 62px '+F;x.fillStyle='#fff';x.fillText(it.sp,250,y);
+ const w=x.measureText(it.sp).width;x.font='400 40px '+F;x.fillStyle='#949ba4';x.fillText(it.tm,250+w+28,y-4);
+ y+=H-4;x.font=tf;x.fillStyle='#dbdee1';L.forEach(l=>{x.fillText(l,250,y);y+=LH});
 }
 $('dl').onclick=()=>{
  const nm=($('n').value.trim().replace(/[\\/:*?"<>|]/g,'')||'video');
@@ -87,7 +88,7 @@ $('dl').onclick=()=>{
 $('go').onclick=async()=>{
  let p;try{p=parse($('s').value)}catch(e){return say(e.message)}
  if(!window.MediaRecorder)return say('Browser cannot record video. Use Safari or Chrome.');
- try{await Promise.all(['bold 68px','52px'].flatMap(s=>[document.fonts.load(s+' Calibri'),document.fonts.load(s+' Carlito')]))}catch(e){}
+ try{await Promise.all(['700 62px','400 52px'].map(s=>document.fonts.load(s+' Inter')))}catch(e){}
  const mime=['video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
  ext=mime.includes('mp4')?'mp4':'webm';
  $('go').disabled=true;$('dl').style.display=$('v').style.display='none';$('bar').style.display='block';
