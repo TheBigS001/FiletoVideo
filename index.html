@@ -3,27 +3,56 @@
 <title>Script to Video</title>
 <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
 <style>
-body{margin:0;padding:20px;background:#fff;color:#000;font:18px Calibri,Carlito,Arial,sans-serif}
-main{max-width:700px;margin:auto}
-textarea{width:100%;height:180px;font:16px monospace;border:1px solid #000;padding:8px;box-sizing:border-box}
-button{font:inherit;font-weight:bold;padding:8px 16px;border:1px solid #000;background:#fff;color:#000}
-button:disabled{opacity:.4}
-canvas,video{width:100%;border:1px solid #000;margin-top:14px;display:block}
-video,#dl{display:none}
-#m{margin:10px 0}
+*{box-sizing:border-box}
+body{margin:0;padding:40px 20px;background:#f4f4f4;color:#000;font:18px Calibri,Carlito,Arial,sans-serif}
+main{max-width:760px;margin:auto}
+h1{font-size:44px;margin:0 0 6px;letter-spacing:-1px}
+.sub{color:#555;margin:0 0 26px}
+.card{background:#fff;border:2px solid #000;border-radius:14px;padding:22px;margin-bottom:22px;box-shadow:6px 6px 0 #000}
+label{display:block;font-weight:bold;font-size:14px;text-transform:uppercase;letter-spacing:1px;margin:0 0 8px}
+code{background:#000;color:#fff;padding:2px 7px;border-radius:5px;font-size:15px}
+textarea,input[type=text]{width:100%;font:16px monospace;border:2px solid #000;border-radius:8px;padding:12px;background:#fff;color:#000;outline:none}
+textarea{height:190px;resize:vertical}
+textarea:focus,input[type=text]:focus{box-shadow:0 0 0 3px #bbb}
+input[type=file]{font:inherit;font-size:15px;margin-bottom:14px}
+input[type=file]::file-selector-button{font:inherit;font-weight:bold;border:2px solid #000;border-radius:8px;background:#fff;padding:6px 14px;margin-right:10px;cursor:pointer}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.row>div{flex:1;min-width:200px}
+button{font:inherit;font-weight:bold;padding:12px 24px;border:2px solid #000;border-radius:8px;background:#000;color:#fff;cursor:pointer;transition:.15s}
+button:hover{background:#fff;color:#000}
+button:disabled{opacity:.35;pointer-events:none}
+#dl{background:#fff;color:#000;display:none}
+#dl:hover{background:#000;color:#fff}
+.bar{height:8px;border:2px solid #000;border-radius:8px;margin-top:16px;overflow:hidden;display:none}
+#pb{height:100%;width:0;background:#000}
+#m{margin-top:12px;min-height:22px;font-weight:bold}
+canvas,video{width:100%;border:2px solid #000;border-radius:10px;display:block;margin-top:16px;background:#fff}
+video{display:none}
 </style></head><body><main>
 <h1>Script to Video</h1>
-<p>One line per entry: <code>seconds|Speaker|text</code><br>Leave Speaker empty to reuse the previous one.</p>
+<p class="sub">Turn a simple script into a clean black-and-white video.</p>
+<div class="card">
+<label>Script</label>
+<p style="margin:0 0 12px;font-size:16px">One line per entry: <code>seconds|Speaker|text</code> &nbsp;Leave Speaker empty to reuse the previous one.</p>
 <input type="file" id="f" accept=".txt,text/plain">
 <textarea id="s">2|Person 1|Hello
 1||How are you?
 3|Person 2|Good how are you?</textarea>
-<p><button id="go">Create video</button> <a id="dl" href="#"><button>Download</button></a></p>
+</div>
+<div class="card">
+<div class="row">
+<div><label>Video name</label><input type="text" id="n" placeholder="my-video" value="my-video"></div>
+<button id="go">Create video</button>
+<button id="dl">Download</button>
+</div>
+<div class="bar" id="bar"><div id="pb"></div></div>
 <div id="m"></div>
 <canvas id="c" width="1280" height="720"></canvas><video id="v" controls playsinline></video>
+</div>
 <script>
 const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),F="Calibri,Carlito,Arial,sans-serif";
 const say=t=>$('m').textContent=t;
+let url='',ext='webm';
 $('f').onchange=async e=>{if(e.target.files[0])$('s').value=await e.target.files[0].text()};
 function parse(s){
  let t=0,p='',a=[];
@@ -41,31 +70,42 @@ function parse(s){
 }
 function wrap(s,f,w){x.font=f;let r=[],k='';for(const o of s.split(/\s+/)){const n=k?k+' '+o:o;if(x.measureText(n).width>w&&k){r.push(k);k=o}else k=n}r.push(k);return r}
 function draw(it){
- x.fillStyle='#fff';x.fillRect(0,0,1280,720);if(!it)return;
+ x.fillStyle='#fff';x.fillRect(0,0,1280,720);
+ x.strokeStyle='#000';x.lineWidth=6;x.strokeRect(24,24,1232,672);
+ if(!it)return;
  x.fillStyle='#000';x.textAlign='center';
- const nf='bold 68px '+F,tf='52px '+F,n=wrap(it.sp,nf,1060),t=wrap(it.tx,tf,1060);
- let y=(720-(n.length*84+28+t.length*68))/2+60;
- x.font=nf;n.forEach(l=>{x.fillText(l,640,y);y+=84});y+=14;
+ const nf='bold 68px '+F,tf='52px '+F,n=wrap(it.sp,nf,1000),t=wrap(it.tx,tf,1000);
+ let y=(720-(n.length*84+50+t.length*68))/2+60;
+ x.font=nf;n.forEach(l=>{x.fillText(l,640,y);y+=84});
+ x.fillRect(590,y-48,100,6);y+=36;
  x.font=tf;t.forEach(l=>{x.fillText(l,640,y);y+=68});
 }
+$('dl').onclick=()=>{
+ const nm=($('n').value.trim().replace(/[\\/:*?"<>|]/g,'')||'video');
+ const a=document.createElement('a');a.href=url;a.download=nm+'.'+ext;document.body.appendChild(a);a.click();a.remove();
+};
 $('go').onclick=async()=>{
  let p;try{p=parse($('s').value)}catch(e){return say(e.message)}
  if(!window.MediaRecorder)return say('Browser cannot record video. Use Safari or Chrome.');
  try{await Promise.all(['bold 68px','52px'].flatMap(s=>[document.fonts.load(s+' Calibri'),document.fonts.load(s+' Carlito')]))}catch(e){}
  const mime=['video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
- $('go').disabled=true;$('dl').style.display=$('v').style.display='none';
+ ext=mime.includes('mp4')?'mp4':'webm';
+ $('go').disabled=true;$('dl').style.display=$('v').style.display='none';$('bar').style.display='block';
  const r=new MediaRecorder(c.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:4e6}:undefined),ch=[];
  r.ondataavailable=e=>e.data.size&&ch.push(e.data);
  r.onstop=()=>{
-  const u=URL.createObjectURL(new Blob(ch,{type:mime||'video/webm'}));
-  $('v').src=u;$('v').style.display='block';
-  $('dl').href=u;$('dl').download='video.'+(mime.includes('mp4')?'mp4':'webm');$('dl').style.display='inline';
-  $('go').disabled=false;say('Done.');
+  if(url)URL.revokeObjectURL(url);
+  url=URL.createObjectURL(new Blob(ch,{type:mime||'video/webm'}));
+  $('v').src=url;$('v').style.display='block';c.style.display='none';
+  $('dl').style.display='inline-block';$('go').disabled=false;$('bar').style.display='none';
+  say('Done. Name your video above, then click Download.');
  };
+ c.style.display='block';
  draw(p.a[0]);r.start(500);const t0=performance.now();
  (function f(){
   const t=(performance.now()-t0)/1000;
   draw(p.a.filter(e=>e.t<=t).pop()||p.a[0]);
+  $('pb').style.width=Math.min(100,t/p.end*100)+'%';
   say('Recording '+Math.min(t,p.end).toFixed(0)+'s / '+Math.round(p.end)+'s - keep this tab open');
   t>=p.end?setTimeout(()=>r.stop(),300):requestAnimationFrame(f);
  })();
