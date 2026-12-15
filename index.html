@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Script to Video</title>
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;padding:20px;background:#fff;color:#000;font:18px Calibri,Carlito,Arial,sans-serif}
+main{max-width:700px;margin:auto}
+textarea{width:100%;height:180px;font:16px monospace;border:1px solid #000;padding:8px;box-sizing:border-box}
+button{font:inherit;font-weight:bold;padding:8px 16px;border:1px solid #000;background:#fff;color:#000}
+button:disabled{opacity:.4}
+canvas,video{width:100%;border:1px solid #000;margin-top:14px;display:block}
+video,#dl{display:none}
+#m{margin:10px 0}
+</style></head><body><main>
+<h1>Script to Video</h1>
+<p>One line per entry: <code>seconds|Speaker|text</code><br>Leave Speaker empty to reuse the previous one.</p>
+<input type="file" id="f" accept=".txt,text/plain">
+<textarea id="s">2|Person 1|Hello
+1||How are you?
+3|Person 2|Good how are you?</textarea>
+<p><button id="go">Create video</button> <a id="dl" href="#"><button>Download</button></a></p>
+<div id="m"></div>
+<canvas id="c" width="1280" height="720"></canvas><video id="v" controls playsinline></video>
+<script>
+const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),F="Calibri,Carlito,Arial,sans-serif";
+const say=t=>$('m').textContent=t;
+$('f').onchange=async e=>{if(e.target.files[0])$('s').value=await e.target.files[0].text()};
+function parse(s){
+ let t=0,p='',a=[];
+ s.split(/\r?\n/).forEach((l,i)=>{
+  if(!l.trim())return;
+  const m=l.match(/^\s*(\d+(?:\.\d+)?)\s*\|([^|]*)\|(.*)$/);
+  if(!m)throw Error('Line '+(i+1)+' should look like: 2|Name|text');
+  const d=+m[1];p=m[2].trim()||p;
+  if(!p)throw Error('Line '+(i+1)+' needs a speaker');
+  if(!(d>0))throw Error('Line '+(i+1)+' needs a duration above 0');
+  a.push({t,sp:p,tx:m[3].trim()});t+=d;
+ });
+ if(!a.length)throw Error('Script is empty');
+ return{a,end:t};
+}
+function wrap(s,f,w){x.font=f;let r=[],k='';for(const o of s.split(/\s+/)){const n=k?k+' '+o:o;if(x.measureText(n).width>w&&k){r.push(k);k=o}else k=n}r.push(k);return r}
+function draw(it){
+ x.fillStyle='#fff';x.fillRect(0,0,1280,720);if(!it)return;
+ x.fillStyle='#000';x.textAlign='center';
+ const nf='bold 68px '+F,tf='52px '+F,n=wrap(it.sp,nf,1060),t=wrap(it.tx,tf,1060);
+ let y=(720-(n.length*84+28+t.length*68))/2+60;
+ x.font=nf;n.forEach(l=>{x.fillText(l,640,y);y+=84});y+=14;
+ x.font=tf;t.forEach(l=>{x.fillText(l,640,y);y+=68});
+}
+$('go').onclick=async()=>{
+ let p;try{p=parse($('s').value)}catch(e){return say(e.message)}
+ if(!window.MediaRecorder)return say('Browser cannot record video. Use Safari or Chrome.');
+ try{await Promise.all(['bold 68px','52px'].flatMap(s=>[document.fonts.load(s+' Calibri'),document.fonts.load(s+' Carlito')]))}catch(e){}
+ const mime=['video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+ $('go').disabled=true;$('dl').style.display=$('v').style.display='none';
+ const r=new MediaRecorder(c.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:4e6}:undefined),ch=[];
+ r.ondataavailable=e=>e.data.size&&ch.push(e.data);
+ r.onstop=()=>{
+  const u=URL.createObjectURL(new Blob(ch,{type:mime||'video/webm'}));
+  $('v').src=u;$('v').style.display='block';
+  $('dl').href=u;$('dl').download='video.'+(mime.includes('mp4')?'mp4':'webm');$('dl').style.display='inline';
+  $('go').disabled=false;say('Done.');
+ };
+ draw(p.a[0]);r.start(500);const t0=performance.now();
+ (function f(){
+  const t=(performance.now()-t0)/1000;
+  draw(p.a.filter(e=>e.t<=t).pop()||p.a[0]);
+  say('Recording '+Math.min(t,p.end).toFixed(0)+'s / '+Math.round(p.end)+'s - keep this tab open');
+  t>=p.end?setTimeout(()=>r.stop(),300):requestAnimationFrame(f);
+ })();
+};
+</script></main></body></html>
