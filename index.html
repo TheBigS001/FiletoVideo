@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Script to Video (v6)</title>
+<title>Script to Video (v7)</title>
 <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -72,8 +72,8 @@ video{display:none}
 <label>Output</label>
 <div class="row">
 <div><label>Video name</label><input type="text" id="n" placeholder="my-video" value="my-video"></div>
-<div><label>Resolution</label><select id="res"><option value="0.6672" selected>854 x 480 (recommended, fast)</option><option value="1">1280 x 720 (slower)</option></select></div>
-<div><label>Smoothness</label><select id="fps"><option value="15">15 fps (fast)</option><option value="12">12 fps (fastest)</option><option value="24">24 fps</option><option value="30">30 fps</option></select></div>
+<div><label>Resolution</label><select id="res"><option value="1" selected>1280 x 720</option><option value="0.6672">854 x 480 (faster)</option></select></div>
+<div><label>Smoothness</label><select id="fps"><option value="30" selected>30 fps</option><option value="24">24 fps</option><option value="15">15 fps (faster)</option><option value="12">12 fps (fastest)</option></select></div>
 </div>
 <p style="margin-top:14px"><button id="gen" disabled>Generate video</button> <button id="dl">Download</button> <button id="cx" style="display:none">Cancel</button></p>
 <div class="bar" id="bar"><div id="pb"></div></div>
@@ -207,7 +207,7 @@ function drawFrame(g,P,t){const sc=sceneAt(P,t);if(sc.clip)drawClip(g,sc,t);else
 //CORE-END
 const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d');
 const say=t=>$('m').textContent=t;
-const VER='v6';const BUILD='v6 - build 2026-12-16 C (faster + new look)';
+const VER='v7';const BUILD='v7 - build 2026-12-16 D (720p 30fps default)';
 const _mc=new MessageChannel();
 document.getElementById('vt').textContent='Updated code running: '+BUILD+'  |  page opened '+new Date().toLocaleTimeString();console.log('Script to Video',BUILD);
 let ABORT=false,LASTPROG=0,CURT=0,WD=null;
@@ -329,7 +329,7 @@ $('gen').onclick=async()=>{
  try{await Promise.all(['400 46px','700 50px','400 30px'].map(s=>document.fonts.load(s+' Inter')))}catch(e){}
  const fps=+$('fps').value||15,S=+$('res').value,cw=Math.round(W*S)&~1,ch=Math.round(H*S)&~1;
  c.width=cw;c.height=ch;x.setTransform(cw/W,0,0,ch/H,0,0);
- const cfg={codec:'avc1.640028',width:cw,height:ch,bitrate:1.6e6,framerate:fps};
+ const cfg={codec:'avc1.640028',width:cw,height:ch,bitrate:Math.round(cw*ch*fps*0.1),framerate:fps};
  try{
   if(!(await VideoEncoder.isConfigSupported(cfg)).supported)throw Error('This browser cannot encode H.264 video.');
   let ab=null,acfg=null,note='';
