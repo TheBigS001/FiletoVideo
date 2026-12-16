@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Script to Video (v12)</title>
+<title>Script to Video (v13)</title>
 <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -88,7 +88,8 @@ canvas#c,video{border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
 </div>
 <div class="card" id="chars" style="display:none">
 <label>3. Characters</label>
-<p>Optional: pick a picture, drag to move it, zoom with the slider, and choose the name colour.</p>
+<div class="row" style="margin-bottom:6px"><div><label>All profile pictures at once</label><input type="file" id="pf" multiple accept="image/*,.zip"></div><div><label>Or a whole folder</label><input type="file" id="pd" webkitdirectory></div></div>
+<p id="pm">Pictures are matched to characters by file name (sanji.jpg, Sanji pfp.png, ...). Or choose a picture for each character below, and then the file name does not matter. Drag a picture to move it, zoom with the slider, and choose the name colour.</p>
 <div class="grid" id="cl"></div>
 </div>
 <div class="card">
@@ -231,7 +232,7 @@ function drawFrame(g,P,t){const sc=sceneAt(P,t);if(sc.clip)drawClip(g,sc,t);else
 //CORE-END
 const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d');
 const say=t=>$('m').textContent=t;
-const VER='v12';const BUILD='v12 - build 2026-12-16 I (clips unmasked)';
+const VER='v13';const BUILD='v13 - build 2026-12-16 J (profile pictures upload)';
 const _mc=new MessageChannel();
 document.getElementById('vt').textContent='Updated code running: '+BUILD+'  |  page opened '+new Date().toLocaleTimeString();console.log('Script to Video',BUILD);
 let ABORT=false,LASTPROG=0,CURT=0,WD=null;
@@ -249,13 +250,22 @@ const key=n=>n.toLowerCase().replace(/\.[^.]+$/,'');
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const isVid=f=>f.type.startsWith('video')||/\.(mp4|mov|webm|m4v)$/i.test(f.name);
 const isAud=f=>f.type.startsWith('audio')||/\.(mp3|m4a|aac|wav|ogg)$/i.test(f.name);
+$('pf').onchange=e=>pfLoad(e.target.files);$('pd').onchange=e=>pfLoad(e.target.files);
 $('f').onchange=async e=>{if(e.target.files[0]){$('s').value=await e.target.files[0].text();$('go').click()}};
 const loadImg=f=>new Promise(r=>{let d=0;const fin=v=>{if(d)return;d=1;clearTimeout(to);r(v)},to=setTimeout(()=>fin(null),20000),im=new Image();im.onload=()=>fin(im);im.onerror=()=>fin(null);im.src=URL.createObjectURL(f)});
 const loadVid=f=>new Promise(r=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';let d=0;const fin=x=>{if(d)return;d=1;clearTimeout(to);r(x)},to=setTimeout(()=>fin(v.readyState>=2?v:null),20000);v.onloadeddata=()=>fin(v);v.onerror=()=>fin(null);v._u=URL.createObjectURL(f);v.src=v._u});
+let AVF={};
+const IMGRE=/\.(png|jpe?g|webp|gif|bmp|avif)$/i;
+function avFile(sp){const n=sp.toLowerCase().replace(/[^a-z0-9]/g,'');if(!n)return null;const w='(pfp|avatar|profile|icon|pic|picture|photo|image|img)?',re=new RegExp('^'+w+n+w+'\\d*$');
+ for(const src of [AVF,FILES]){for(const k in src){const f=src[k];if(!f||!IMGRE.test(f.name))continue;if(re.test(f.name.toLowerCase().replace(/\.[^.]+$/,'').replace(/[^a-z0-9]/g,'')))return f}}return null}
+async function autoAvatars(){const hit=[],miss=[];if(!P)return{hit,miss};for(const s of P.speakers){const a=ST.av[s];if(!a){miss.push(s);continue}if(a.userSet){hit.push(s);continue}const f=avFile(s);if(f){const im=await loadImg(f);if(im){a.img=im;a.rd&&a.rd();hit.push(s);continue}}miss.push(s)}return{hit,miss}}
+async function pfLoad(list){const pm=$('pm');pm.textContent='Reading pictures...';let fl;try{fl=await expand([...list].filter(f=>IMGRE.test(f.name)||/\.zip$/i.test(f.name)))}catch(er){return pm.textContent='Could not open that zip: '+er.message}
+ AVF={};fl.forEach(f=>{if(IMGRE.test(f.name))AVF[f.name.toLowerCase()]=f});const r=await autoAvatars();
+ pm.textContent=r.hit.length+' of '+(r.hit.length+r.miss.length)+' characters filled automatically'+(r.miss.length?'. Still missing: '+r.miss.join(', ')+' - choose those by hand below.':'. Drag or zoom any picture below to adjust it.')}
 function fileFor(k){return SL[k]||FILES[k.toLowerCase()]||FILES[key(k)]||null}
 async function loadAssets(p){
  const miss=[],L=k=>(p.slots[k]||k);
- for(const s of p.speakers){const a=ST.av[s],f=FILES[s.toLowerCase()];if(f&&!a.userSet&&!a.img){const im=await loadImg(f);if(im){a.img=im;a.rd&&a.rd()}}}
+ for(const s of p.speakers){const a=ST.av[s],f=avFile(s);if(f&&!a.userSet&&!a.img){const im=await loadImg(f);if(im){a.img=im;a.rd&&a.rd()}}}
  for(const n of p.images){if(ST.img[n])continue;const f=fileFor(n),im=f&&await loadImg(f);if(im)ST.img[n]=im;else miss.push(L(n))}
  for(const n of p.clips){if(ST.clip[n])continue;const f=fileFor(n);if(!f){miss.push(L(n));continue}
   if(isVid(f)){ST.clip[n]={video:true,file:f,el:null}}else{const im=await loadImg(f);if(im)ST.clip[n]={el:im};else miss.push(L(n))}}
@@ -288,7 +298,7 @@ $('af').onchange=async e=>{
  if(!P)return say(fl.length+' files ready. Click Create video to match them to slots.');
  [...P.images,...P.clips].forEach(k=>{const m=FILES[k.toLowerCase()]||FILES[key(k)];if(m)SL[k]=m});
  const au=fl.find(isAud);if(au)SL.music=au;
- releaseVids(null);CUR=null;ST.img={};ST.clip={};buildSlots();
+ autoAvatars();releaseVids(null);CUR=null;ST.img={};ST.clip={};buildSlots();
  const all=[...P.images,...P.clips],ok=all.filter(k=>SL[k]).length;
  say('Matched '+ok+' of '+all.length+' pictures and clips by name'+(ok<all.length?'. Fill the empty slots by hand.':'.'))};
 function drawAvCard(a,g){g.clearRect(0,0,170,170);drawAv(g,85,85,85,a)}
@@ -312,7 +322,7 @@ function buildChars(){
 }
 $('go').onclick=async()=>{
  try{P=parse($('s').value)}catch(e){return say(e.message)}
- ST.title=P.title;buildSlots();buildChars();$('files').style.display='block';$('chars').style.display='block';$('gen').disabled=false;
+ ST.title=P.title;buildSlots();buildChars();autoAvatars();$('files').style.display='block';$('chars').style.display='block';$('gen').disabled=false;
  say('Loading files...');await loadAssets(P);
  const sc=$('sc');sc.style.display='block';sc.max=P.end;sc.value=0;c.style.display='block';$('v').style.display='none';await preview(0);
  refreshMissing();$('files').scrollIntoView({behavior:'smooth'});
