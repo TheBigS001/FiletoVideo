@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Script to Video (v5)</title>
+<title>Script to Video (v6)</title>
 <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -72,7 +72,7 @@ video{display:none}
 <label>Output</label>
 <div class="row">
 <div><label>Video name</label><input type="text" id="n" placeholder="my-video" value="my-video"></div>
-<div><label>Resolution</label><select id="res"><option value="1">1280 x 720</option><option value="0.6672">854 x 480 (faster)</option></select></div>
+<div><label>Resolution</label><select id="res"><option value="0.6672" selected>854 x 480 (recommended, fast)</option><option value="1">1280 x 720 (slower)</option></select></div>
 <div><label>Smoothness</label><select id="fps"><option value="15">15 fps (fast)</option><option value="12">12 fps (fastest)</option><option value="24">24 fps</option><option value="30">30 fps</option></select></div>
 </div>
 <p style="margin-top:14px"><button id="gen" disabled>Generate video</button> <button id="dl">Download</button> <button id="cx" style="display:none">Cancel</button></p>
@@ -180,14 +180,14 @@ function drawMsg(g,sc,t){
  bg(g,col);if(on(ln.fx,'rays',u))rays(g,t);
  g.save();g.translate(W*0.08,H/2);g.scale(zf,zf);g.translate(-W*0.08,0);
  const y0=-L.h/2,cw=CX1-CX0;
- g.strokeStyle=rgba(col,0.06);for(let k=1;k<=7;k++){g.lineWidth=k*8;rr(g,CX0,y0,cw,L.h,38);g.stroke()}
- const gf=g.createLinearGradient(0,y0,0,y0+L.h);gf.addColorStop(0,'#271c46');gf.addColorStop(1,'#171230');rr(g,CX0,y0,cw,L.h,38);g.fillStyle=gf;g.fill();
- const gb=g.createLinearGradient(CX0,y0,CX1,y0+L.h);gb.addColorStop(0,col);gb.addColorStop(1,accent(col));g.lineWidth=4;g.strokeStyle=gb;rr(g,CX0+2,y0+2,cw-4,L.h-4,36);g.stroke();
- const cx=CX0+36+AR,cy=y0+PAD+AR;g.lineWidth=6;g.strokeStyle=col;g.beginPath();g.arc(cx,cy,AR+9,0,6.3);g.stroke();drawAv(g,cx,cy,AR,ST.av[sc.sp]);
+ g.fillStyle='rgba(0,0,0,0.35)';rr(g,CX0,y0+12,cw,L.h,30);g.fill();
+ const gf=g.createLinearGradient(0,y0,0,y0+L.h);gf.addColorStop(0,'#2e3040');gf.addColorStop(1,'#232532');rr(g,CX0,y0,cw,L.h,30);g.fillStyle=gf;g.fill();g.lineWidth=2;g.strokeStyle='rgba(255,255,255,0.10)';rr(g,CX0+1,y0+1,cw-2,L.h-2,29);g.stroke();
+ g.fillStyle=col;rr(g,CX0+14,y0+26,8,L.h-52,4);g.fill();
+ const cx=CX0+36+AR,cy=y0+PAD+AR;g.lineWidth=4;g.strokeStyle=col;g.beginPath();g.arc(cx,cy,AR+7,0,6.3);g.stroke();drawAv(g,cx,cy,AR,ST.av[sc.sp]);
  g.textAlign='left';g.font='700 50px '+F;const nw=g.measureText(sc.sp).width,ny=y0+PAD+46;
- g.fillStyle=rgba(col,0.17);rr(g,TX-16,y0+PAD-4,nw+32,62,31);g.fill();g.fillStyle=col;g.fillText(sc.sp,TX,ny);
- g.fillStyle='#8f86b3';g.font='400 30px '+F;g.fillText(sc.tm,TX+nw+34,ny-2);
- g.fillStyle='#f3f0ff';g.font='400 46px '+F;L.rows.forEach((r,k)=>g.fillText(r,TX,y0+PAD+116+k*LH));
+ g.fillStyle=col;g.fillText(sc.sp,TX,ny);
+ g.fillStyle='#a3a6bd';g.font='400 28px '+F;g.fillText(sc.tm,TX+nw+20,ny-2);
+ g.fillStyle='#f4f5fb';g.font='400 46px '+F;L.rows.forEach((r,k)=>g.fillText(r,TX,y0+PAD+116+k*LH));
  if(L.im){const ix=TX,iy=y0+L.base+22;g.save();rr(g,ix,iy,L.iw,L.ih,22);g.clip();g.drawImage(L.im,ix,iy,L.iw,L.ih);g.restore();g.lineWidth=3;g.strokeStyle=rgba(col,0.85);rr(g,ix,iy,L.iw,L.ih,22);g.stroke()}
  g.restore();fxLayer(g,ln.fx,t,u);
 }
@@ -207,7 +207,7 @@ function drawFrame(g,P,t){const sc=sceneAt(P,t);if(sc.clip)drawClip(g,sc,t);else
 //CORE-END
 const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d');
 const say=t=>$('m').textContent=t;
-const VER='v5';const BUILD='v5 - build 2026-12-16 B';
+const VER='v6';const BUILD='v6 - build 2026-12-16 C (faster + new look)';
 const _mc=new MessageChannel();
 document.getElementById('vt').textContent='Updated code running: '+BUILD+'  |  page opened '+new Date().toLocaleTimeString();console.log('Script to Video',BUILD);
 let ABORT=false,LASTPROG=0,CURT=0,WD=null;
@@ -295,10 +295,10 @@ $('go').onclick=async()=>{
 };
 function seekV(v,t){return new Promise(r=>{
  if(!isFinite(t)||t<0)t=0;
- if(Math.abs(v.currentTime-t)<0.001&&v.readyState>=2)return r(true);
+ if(Math.abs(v.currentTime-t)<0.02&&v.readyState>=2)return r(true);
  let d=0;const done=ok=>{if(d)return;d=1;clearTimeout(to);v.removeEventListener('seeked',f);r(ok)};
- const f=()=>{if(v.requestVideoFrameCallback){let w=0;const g=()=>{if(!w){w=1;done(true)}};v.requestVideoFrameCallback(g);setTimeout(g,100)}else done(true)};
- const to=setTimeout(()=>done(false),600);
+ const f=()=>done(true);
+ const to=setTimeout(()=>done(false),350);
  v.addEventListener('seeked',f);try{v.currentTime=t}catch(e){done(false)}})}
 const BADCLIPS=new Set();let CUR=null;
 function releaseVids(keep){for(const k in ST.clip){const a=ST.clip[k];if(a&&a.video&&a.el&&k!==keep){try{a.el.pause();a.el.removeAttribute('src');a.el.load();if(a.el._u)URL.revokeObjectURL(a.el._u)}catch(e){}a.el=null}}}
