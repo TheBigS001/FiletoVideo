@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Script to Video</title>
+<title>Script to Video (v5)</title>
 <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -42,9 +42,11 @@ video{display:none}
 .ch input[type=file]{width:100%;font-size:13px;margin-bottom:8px}.ch input[type=range]{width:100%;accent-color:#000}
 .ch input[type=color]{width:100%;height:32px;border:2px solid #000;border-radius:8px;padding:0;background:#fff;margin-top:6px}
 .ch button{padding:5px 12px;font-size:14px;margin-top:6px}
+.vb{display:inline-flex;align-items:center;gap:8px;border:2px solid #000;border-radius:999px;padding:4px 14px;font-size:13px;margin:0 0 14px;background:#fff}.vb i{width:10px;height:10px;border-radius:50%;background:#1db954;display:inline-block}
 </style></head><body><main>
 <h1>Script to Video</h1>
 <p class="sub">Turn a script into a chat-story video with clips, effects and music.</p>
+<div class="vb"><i></i><span id="vt"></span></div>
 <div class="card">
 <label>1. Script</label>
 <p>Load a script file or type one. Each line: <code>seconds|Speaker|time|text{effects}</code>. Start the text with <code>+</code> to add a line to the current message. Clip lines: <code>seconds|CLIP|file.mp4|{effects}</code>. Effects: <code>big hearts pink fire snow coins rays img=Name</code> (add <code>=seconds</code> to limit, e.g. <code>fire=1.5</code>). Optional: <code>@slot key|Label</code> names an upload slot.</p>
@@ -73,7 +75,7 @@ video{display:none}
 <div><label>Resolution</label><select id="res"><option value="1">1280 x 720</option><option value="0.6672">854 x 480 (faster)</option></select></div>
 <div><label>Smoothness</label><select id="fps"><option value="15">15 fps (fast)</option><option value="12">12 fps (fastest)</option><option value="24">24 fps</option><option value="30">30 fps</option></select></div>
 </div>
-<p style="margin-top:14px"><button id="gen" disabled>Generate video</button> <button id="dl">Download</button></p>
+<p style="margin-top:14px"><button id="gen" disabled>Generate video</button> <button id="dl">Download</button> <button id="cx" style="display:none">Cancel</button></p>
 <div class="bar" id="bar"><div id="pb"></div></div>
 <div id="m"></div>
 <canvas id="c" width="1280" height="720"></canvas><video id="v" controls playsinline></video>
@@ -191,7 +193,7 @@ function drawMsg(g,sc,t){
 }
 function drawClip(g,sc,t){
  const a=ST.clip[sc.file],u=t-sc.t0,d=sc.end-sc.t0;g.fillStyle='#07080f';g.fillRect(0,0,W,H);
- if(a&&a.video){const v=a.el;if(v.videoWidth){const k=Math.min(W/v.videoWidth,H/v.videoHeight),w=v.videoWidth*k,h=v.videoHeight*k;g.drawImage(v,(W-w)/2,(H-h)/2,w,h)}}
+ if(a&&a.video){const v=a.el;if(v&&v.videoWidth){const k=Math.min(W/v.videoWidth,H/v.videoHeight),w=v.videoWidth*k,h=v.videoHeight*k;g.drawImage(v,(W-w)/2,(H-h)/2,w,h)}}
  else if(a){const im=a.el,k=Math.min(W/im.width,H/im.height)*0.94,w=im.width*k,h=im.height*k,zz=1+0.12*clamp(u/d,0,1),x0=(W-w)/2,y0=(H-h)/2;
   g.save();rr(g,x0,y0,w,h,30);g.clip();g.translate(W/2,H/2);g.scale(zz,zz);g.drawImage(im,-w/2,-h/2,w,h);g.restore();g.lineWidth=5;g.strokeStyle='rgba(255,255,255,0.35)';rr(g,x0,y0,w,h,30);g.stroke()}
  else{g.fillStyle='#8f86b3';g.font='700 40px '+F;g.textAlign='center';g.fillText('Missing clip: '+sc.file,W/2,H/2);g.textAlign='left'}
@@ -205,8 +207,12 @@ function drawFrame(g,P,t){const sc=sceneAt(P,t);if(sc.clip)drawClip(g,sc,t);else
 //CORE-END
 const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d');
 const say=t=>$('m').textContent=t;
-const VER='v3';
+const VER='v5';const BUILD='v5 - build 2026-12-16 B';
 const _mc=new MessageChannel();
+document.getElementById('vt').textContent='Updated code running: '+BUILD+'  |  page opened '+new Date().toLocaleTimeString();console.log('Script to Video',BUILD);
+let ABORT=false,LASTPROG=0,CURT=0,WD=null;
+function stopWd(){if(WD){clearInterval(WD);WD=null}document.getElementById('cx').style.display='none'}
+window.addEventListener('error',e=>{if(busy)console.error('Page error',e.message)});
 const tick=()=>new Promise(r=>{_mc.port1.onmessage=()=>r();_mc.port2.postMessage(0)});
 const withTimeout=(p,ms,msg)=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(Error(msg)),ms);p.then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)})});
 let wl=null;
@@ -221,23 +227,23 @@ const isVid=f=>f.type.startsWith('video')||/\.(mp4|mov|webm|m4v)$/i.test(f.name)
 const isAud=f=>f.type.startsWith('audio')||/\.(mp3|m4a|aac|wav|ogg)$/i.test(f.name);
 $('f').onchange=async e=>{if(e.target.files[0]){$('s').value=await e.target.files[0].text();$('go').click()}};
 const loadImg=f=>new Promise(r=>{let d=0;const fin=v=>{if(d)return;d=1;clearTimeout(to);r(v)},to=setTimeout(()=>fin(null),20000),im=new Image();im.onload=()=>fin(im);im.onerror=()=>fin(null);im.src=URL.createObjectURL(f)});
-const loadVid=f=>new Promise(r=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';let d=0;const fin=x=>{if(d)return;d=1;clearTimeout(to);r(x)},to=setTimeout(()=>fin(v.readyState>=2?v:null),20000);v.onloadeddata=()=>fin(v);v.onerror=()=>fin(null);v.src=URL.createObjectURL(f)});
+const loadVid=f=>new Promise(r=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';let d=0;const fin=x=>{if(d)return;d=1;clearTimeout(to);r(x)},to=setTimeout(()=>fin(v.readyState>=2?v:null),20000);v.onloadeddata=()=>fin(v);v.onerror=()=>fin(null);v._u=URL.createObjectURL(f);v.src=v._u});
 function fileFor(k){return SL[k]||FILES[k.toLowerCase()]||FILES[key(k)]||null}
 async function loadAssets(p){
  const miss=[],L=k=>(p.slots[k]||k);
  for(const s of p.speakers){const a=ST.av[s],f=FILES[s.toLowerCase()];if(f&&!a.userSet&&!a.img){const im=await loadImg(f);if(im){a.img=im;a.rd&&a.rd()}}}
  for(const n of p.images){if(ST.img[n])continue;const f=fileFor(n),im=f&&await loadImg(f);if(im)ST.img[n]=im;else miss.push(L(n))}
  for(const n of p.clips){if(ST.clip[n])continue;const f=fileFor(n);if(!f){miss.push(L(n));continue}
-  if(isVid(f)){const v=await loadVid(f);if(v)ST.clip[n]={video:true,el:v};else miss.push(L(n))}else{const im=await loadImg(f);if(im)ST.clip[n]={el:im};else miss.push(L(n))}}
+  if(isVid(f)){ST.clip[n]={video:true,file:f,el:null}}else{const im=await loadImg(f);if(im)ST.clip[n]={el:im};else miss.push(L(n))}}
  return miss;
 }
 function setThumb(d,f){const th=d.querySelector('.th');th.innerHTML='';if(!f){th.textContent='empty';return}
- if(isAud(f))th.textContent='audio';else if(isVid(f)){const v=document.createElement('video');v.muted=true;v.preload='metadata';v.src=URL.createObjectURL(f)+'#t=0.2';th.appendChild(v)}else{const im=document.createElement('img');im.src=URL.createObjectURL(f);th.appendChild(im)}
+ if(isAud(f))th.textContent='audio';else if(isVid(f)){th.textContent='video';const v=document.createElement('video'),u=URL.createObjectURL(f);v.muted=true;v.preload='metadata';let dn=0;const fin=()=>{if(dn)return;dn=1;try{if(v.videoWidth){const k=Math.min(1,160/Math.max(v.videoWidth,v.videoHeight)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(v.videoWidth*k));cv.height=Math.max(1,Math.round(v.videoHeight*k));cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height);const im=new Image();im.src=cv.toDataURL('image/jpeg',0.6);th.innerHTML='';th.appendChild(im)}}catch(e){}v.onloadeddata=v.onseeked=v.onerror=null;v.removeAttribute('src');v.load();URL.revokeObjectURL(u)};v.onloadeddata=()=>{try{v.currentTime=Math.min(0.2,(v.duration||1)/2)}catch(e){fin()}};v.onseeked=fin;v.onerror=fin;setTimeout(fin,5000);v.src=u}else{const im=document.createElement('img');im.src=URL.createObjectURL(f);th.appendChild(im)}
  d.querySelector('i').textContent='✓ '+f.name}
 function slotRow(k,label,sub,accept){
  const d=document.createElement('div');d.className='slot';d.innerHTML='<div class="th"></div><div class="si"><b></b><span></span><i></i></div><input type="file">';
  d.querySelector('b').textContent=label;d.querySelector('span').textContent=sub;const fi=d.querySelector('input');fi.accept=accept;
- fi.onchange=()=>{const f=fi.files[0];if(!f)return;SL[k]=f;delete ST.img[k];delete ST.clip[k];setThumb(d,f);refreshMissing()};
+ fi.onchange=()=>{const f=fi.files[0];if(!f)return;SL[k]=f;delete ST.img[k];releaseVids(null);delete ST.clip[k];setThumb(d,f);refreshMissing()};
  d.dataset.k=k;const f=SL[k]||(k!='music'&&fileFor(k))||null;if(f)SL[k]=f;setThumb(d,f);$('sl').appendChild(d);
 }
 function buildSlots(){
@@ -258,7 +264,7 @@ $('af').onchange=async e=>{
  if(!P)return say(fl.length+' files ready. Click Create video to match them to slots.');
  [...P.images,...P.clips].forEach(k=>{const m=FILES[k.toLowerCase()]||FILES[key(k)];if(m)SL[k]=m});
  const au=fl.find(isAud);if(au)SL.music=au;
- ST.img={};ST.clip={};buildSlots();
+ releaseVids(null);CUR=null;ST.img={};ST.clip={};buildSlots();
  const all=[...P.images,...P.clips],ok=all.filter(k=>SL[k]).length;
  say('Matched '+ok+' of '+all.length+' pictures and clips by name'+(ok<all.length?'. Fill the empty slots by hand.':'.'))};
 function drawAvCard(a,g){g.clearRect(0,0,170,170);drawAv(g,85,85,85,a)}
@@ -294,21 +300,31 @@ function seekV(v,t){return new Promise(r=>{
  const f=()=>{if(v.requestVideoFrameCallback){let w=0;const g=()=>{if(!w){w=1;done(true)}};v.requestVideoFrameCallback(g);setTimeout(g,100)}else done(true)};
  const to=setTimeout(()=>done(false),600);
  v.addEventListener('seeked',f);try{v.currentTime=t}catch(e){done(false)}})}
-const BADCLIPS=new Set();
-async function renderAt(g,t){const s=sceneAt(P,t);if(s.clip){const a=ST.clip[s.file];if(a&&a.video&&!a.bad){const dur=isFinite(a.el.duration)?a.el.duration:0,ok=await seekV(a.el,clamp(t-s.t0,0,Math.max(0,dur-0.05)));if(ok)a.fails=0;else{a.fails=(a.fails||0)+1;if(a.fails>=4){a.bad=true;BADCLIPS.add(s.file);console.warn('Clip cannot be seeked, holding its last frame:',s.file)}}}}drawFrame(g,P,t)}
+const BADCLIPS=new Set();let CUR=null;
+function releaseVids(keep){for(const k in ST.clip){const a=ST.clip[k];if(a&&a.video&&a.el&&k!==keep){try{a.el.pause();a.el.removeAttribute('src');a.el.load();if(a.el._u)URL.revokeObjectURL(a.el._u)}catch(e){}a.el=null}}}
+async function renderAt(g,t){const s=sceneAt(P,t);
+ if(s.clip){const a=ST.clip[s.file];
+  if(a&&a.video){
+   if(CUR!==s.file){releaseVids(s.file);CUR=s.file}
+   if(!a.el&&!a.bad){a.el=await loadVid(a.file);a.fails=0;if(!a.el){a.bad=true;BADCLIPS.add(s.file)}}
+   if(a.el&&!a.bad){const dur=isFinite(a.el.duration)?a.el.duration:0,ok=await seekV(a.el,clamp(t-s.t0,0,Math.max(0,dur-0.05)));if(ok)a.fails=0;else{a.fails=(a.fails||0)+1;if(a.fails>=4){a.bad=true;BADCLIPS.add(s.file);console.warn('Clip cannot be seeked, holding its last frame:',s.file)}}}
+  }
+ }else if(CUR){releaseVids(null);CUR=null}
+ drawFrame(g,P,t)}
 async function preview(t){c.width=W;c.height=H;x.setTransform(1,0,0,1,0,0);await renderAt(x,t)}
 $('sc').oninput=()=>{if(P&&!busy)preview(+$('sc').value)};
 function finish(blob){
  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);ext='mp4';
  $('v').src=url;$('v').style.display='block';c.style.display='none';$('sc').style.display='none';
- $('dl').style.display='inline-block';$('go').disabled=$('gen').disabled=false;$('bar').style.display='none';busy=false;letSleep();
+ $('dl').style.display='inline-block';$('go').disabled=$('gen').disabled=false;$('bar').style.display='none';busy=false;letSleep();stopWd();releaseVids(null);CUR=null;
 }
 $('dl').onclick=()=>{const nm=($('n').value.trim().replace(/[\\/:*?"<>|]/g,'')||'video'),a=document.createElement('a');a.href=url;a.download=nm+'.'+ext;document.body.appendChild(a);a.click();a.remove()};
 $('gen').onclick=async()=>{
+ if(busy)return;
  try{P=parse($('s').value)}catch(e){return say(e.message)}
  if(!(window.VideoEncoder&&window.VideoFrame&&window.Mp4Muxer))return say('This browser cannot export video. Use Chrome, Edge or Safari 16.4+.');
  ST.title=P.title;busy=true;$('go').disabled=$('gen').disabled=true;$('dl').style.display='none';$('v').style.display='none';c.style.display='block';$('bar').style.display='block';$('sc').style.display='none';
- BADCLIPS.clear();Object.values(ST.clip).forEach(a=>{a.bad=false;a.fails=0});await keepAwake();say('Starting export ('+VER+')...');if(document.hidden)say('Starting export ('+VER+') - keep this tab visible!');
+ ABORT=false;LASTPROG=performance.now();CURT=0;stopWd();$('cx').style.display='inline-block';$('cx').onclick=()=>{ABORT=true;say('Cancelling...')};WD=setInterval(()=>{const q=(performance.now()-LASTPROG)/1000;if(busy&&q>25)say('Still working, but no progress for '+Math.round(q)+'s near '+mmss(CURT)+'. If it never moves, press Cancel, choose 854 x 480 and try again.')},4000);releaseVids(null);CUR=null;BADCLIPS.clear();Object.values(ST.clip).forEach(a=>{a.bad=false;a.fails=0});await keepAwake();say('Starting export ('+VER+')...');if(document.hidden)say('Starting export ('+VER+') - keep this tab visible!');
  const miss=await loadAssets(P);const MUSIC=SL.music||(P.music&&fileFor(P.music))||null;
  try{await Promise.all(['400 46px','700 50px','400 30px'].map(s=>document.fonts.load(s+' Inter')))}catch(e){}
  const fps=+$('fps').value||15,S=+$('res').value,cw=Math.round(W*S)&~1,ch=Math.round(H*S)&~1;
@@ -317,16 +333,17 @@ $('gen').onclick=async()=>{
  try{
   if(!(await VideoEncoder.isConfigSupported(cfg)).supported)throw Error('This browser cannot encode H.264 video.');
   let ab=null,acfg=null,note='';
-  if(MUSIC&&window.AudioEncoder){try{const AC=window.AudioContext||window.webkitAudioContext;ab=await new AC().decodeAudioData(await MUSIC.arrayBuffer());acfg={codec:'mp4a.40.2',sampleRate:ab.sampleRate,numberOfChannels:Math.min(2,ab.numberOfChannels),bitrate:128000};if(!(await AudioEncoder.isConfigSupported(acfg)).supported){acfg=null;note='This browser cannot add music, so the video has no sound. '}}catch(e){acfg=null;note='Could not read the music file. '}}
+  if(MUSIC&&window.AudioEncoder){try{const AC=window.AudioContext||window.webkitAudioContext;const ac0=new AC();try{ab=await withTimeout(ac0.decodeAudioData(await MUSIC.arrayBuffer()),60000,'Music decode timed out')}finally{try{ac0.close()}catch(_){}}acfg={codec:'mp4a.40.2',sampleRate:ab.sampleRate,numberOfChannels:Math.min(2,ab.numberOfChannels),bitrate:128000};if(!(await AudioEncoder.isConfigSupported(acfg)).supported){acfg=null;note='This browser cannot add music, so the video has no sound. '}}catch(e){acfg=null;note='Could not read the music file. '}}
   else if(MUSIC)note='This browser cannot add music, so the video has no sound. ';
   const mx=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:cw,height:ch},audio:acfg?{codec:'aac',numberOfChannels:acfg.numberOfChannels,sampleRate:acfg.sampleRate}:undefined,fastStart:'in-memory'});
   let err=null,enc=null,retries=0,needKey=false;
   const mk=sw=>{const e=new VideoEncoder({output:(k,m)=>mx.addVideoChunk(k,m),error:er=>{err=er}});e.configure(sw?{...cfg,hardwareAcceleration:'prefer-software'}:cfg);return e};
   enc=mk(false);
-  const n=Math.round(P.end*fps),t0=performance.now();let last=null;
+  const n=Math.max(1,Math.round(P.end*fps)),t0=performance.now();let last=null;
   for(let i=0;i<n;i++){
-   const t=i/fps,k=frameKey(P,t);
-   if(k===null||k!==last){await renderAt(x,t);last=k}
+   if(ABORT)throw Error('Cancelled');
+   const t=i/fps,k=frameKey(P,t);CURT=t;LASTPROG=performance.now();
+   if(k===null||k!==last){try{await renderAt(x,t)}catch(e){console.warn('frame problem at',t,e)}last=k}
    const f=new VideoFrame(c,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});
    for(let a=0;;a++){
     try{if(err||enc.state==='closed')throw err||Error('encoder closed');enc.encode(f,{keyFrame:needKey||i%(fps*3)===0});needKey=false;break}
@@ -346,6 +363,6 @@ $('gen').onclick=async()=>{
    await withTimeout(ae.flush(),120000,'Audio encoder timed out');if(err)throw err}
   mx.finalize();finish(new Blob([mx.target.buffer],{type:'video/mp4'}));
   say(note+(BADCLIPS.size?'These clips could not be stepped through and show a frozen frame: '+[...BADCLIPS].join(', ')+'\n':'')+(miss.length?'Empty slots (shown blank): '+miss.join(', ')+'\n':'')+'['+VER+'] Done in '+Math.round((performance.now()-t0)/1000)+'s. Name your video above, then click Download.');
- }catch(e){console.error(e);say('Export failed: '+(e.message||e));$('go').disabled=$('gen').disabled=false;$('bar').style.display='none';busy=false;letSleep()}
+ }catch(e){console.error(e);say(e.message==='Cancelled'?'Export cancelled.':'Export failed: '+(e.message||e)+(/memory|alloc/i.test(e.message||'')?' (try 854 x 480 and close other tabs)':''));stopWd();$('go').disabled=$('gen').disabled=false;$('bar').style.display='none';busy=false;letSleep();releaseVids(null);CUR=null}
 };
 </script></main></body></html>
