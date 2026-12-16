@@ -205,15 +205,23 @@ function drawFrame(g,P,t){const sc=sceneAt(P,t);if(sc.clip)drawClip(g,sc,t);else
 //CORE-END
 const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d');
 const say=t=>$('m').textContent=t;
-const tick=()=>new Promise(r=>setTimeout(r));
+const VER='v3';
+const _mc=new MessageChannel();
+const tick=()=>new Promise(r=>{_mc.port1.onmessage=()=>r();_mc.port2.postMessage(0)});
+const withTimeout=(p,ms,msg)=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(Error(msg)),ms);p.then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)})});
+let wl=null;
+async function keepAwake(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+function letSleep(){try{wl&&wl.release()}catch(e){}wl=null}
+window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}});
+window.addEventListener('unhandledrejection',e=>{if(busy)console.error('Unhandled',e.reason)});
 let url='',ext='mp4',P=null,FILES={},SL={},busy=false;
 const key=n=>n.toLowerCase().replace(/\.[^.]+$/,'');
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const isVid=f=>f.type.startsWith('video')||/\.(mp4|mov|webm|m4v)$/i.test(f.name);
 const isAud=f=>f.type.startsWith('audio')||/\.(mp3|m4a|aac|wav|ogg)$/i.test(f.name);
 $('f').onchange=async e=>{if(e.target.files[0]){$('s').value=await e.target.files[0].text();$('go').click()}};
-const loadImg=f=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=URL.createObjectURL(f)});
-const loadVid=f=>new Promise(r=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.onloadeddata=()=>r(v);v.onerror=()=>r(null);v.src=URL.createObjectURL(f)});
+const loadImg=f=>new Promise(r=>{let d=0;const fin=v=>{if(d)return;d=1;clearTimeout(to);r(v)},to=setTimeout(()=>fin(null),20000),im=new Image();im.onload=()=>fin(im);im.onerror=()=>fin(null);im.src=URL.createObjectURL(f)});
+const loadVid=f=>new Promise(r=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';let d=0;const fin=x=>{if(d)return;d=1;clearTimeout(to);r(x)},to=setTimeout(()=>fin(v.readyState>=2?v:null),20000);v.onloadeddata=()=>fin(v);v.onerror=()=>fin(null);v.src=URL.createObjectURL(f)});
 function fileFor(k){return SL[k]||FILES[k.toLowerCase()]||FILES[key(k)]||null}
 async function loadAssets(p){
  const miss=[],L=k=>(p.slots[k]||k);
@@ -279,20 +287,28 @@ $('go').onclick=async()=>{
  const sc=$('sc');sc.style.display='block';sc.max=P.end;sc.value=0;c.style.display='block';$('v').style.display='none';await preview(0);
  refreshMissing();$('files').scrollIntoView({behavior:'smooth'});
 };
-function seekV(v,t){return new Promise(r=>{if(Math.abs(v.currentTime-t)<0.001)return r();let d=0;const f=()=>{if(d)return;d=1;v.removeEventListener('seeked',f);r()};v.addEventListener('seeked',f);setTimeout(f,2000);v.currentTime=t})}
-async function renderAt(g,t){const s=sceneAt(P,t);if(s.clip){const a=ST.clip[s.file];if(a&&a.video)await seekV(a.el,clamp(t-s.t0,0,Math.max(0,a.el.duration-0.05)))}drawFrame(g,P,t)}
+function seekV(v,t){return new Promise(r=>{
+ if(!isFinite(t)||t<0)t=0;
+ if(Math.abs(v.currentTime-t)<0.001&&v.readyState>=2)return r(true);
+ let d=0;const done=ok=>{if(d)return;d=1;clearTimeout(to);v.removeEventListener('seeked',f);r(ok)};
+ const f=()=>{if(v.requestVideoFrameCallback){let w=0;const g=()=>{if(!w){w=1;done(true)}};v.requestVideoFrameCallback(g);setTimeout(g,100)}else done(true)};
+ const to=setTimeout(()=>done(false),600);
+ v.addEventListener('seeked',f);try{v.currentTime=t}catch(e){done(false)}})}
+const BADCLIPS=new Set();
+async function renderAt(g,t){const s=sceneAt(P,t);if(s.clip){const a=ST.clip[s.file];if(a&&a.video&&!a.bad){const dur=isFinite(a.el.duration)?a.el.duration:0,ok=await seekV(a.el,clamp(t-s.t0,0,Math.max(0,dur-0.05)));if(ok)a.fails=0;else{a.fails=(a.fails||0)+1;if(a.fails>=4){a.bad=true;BADCLIPS.add(s.file);console.warn('Clip cannot be seeked, holding its last frame:',s.file)}}}}drawFrame(g,P,t)}
 async function preview(t){c.width=W;c.height=H;x.setTransform(1,0,0,1,0,0);await renderAt(x,t)}
 $('sc').oninput=()=>{if(P&&!busy)preview(+$('sc').value)};
 function finish(blob){
  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);ext='mp4';
  $('v').src=url;$('v').style.display='block';c.style.display='none';$('sc').style.display='none';
- $('dl').style.display='inline-block';$('go').disabled=$('gen').disabled=false;$('bar').style.display='none';busy=false;
+ $('dl').style.display='inline-block';$('go').disabled=$('gen').disabled=false;$('bar').style.display='none';busy=false;letSleep();
 }
 $('dl').onclick=()=>{const nm=($('n').value.trim().replace(/[\\/:*?"<>|]/g,'')||'video'),a=document.createElement('a');a.href=url;a.download=nm+'.'+ext;document.body.appendChild(a);a.click();a.remove()};
 $('gen').onclick=async()=>{
  try{P=parse($('s').value)}catch(e){return say(e.message)}
  if(!(window.VideoEncoder&&window.VideoFrame&&window.Mp4Muxer))return say('This browser cannot export video. Use Chrome, Edge or Safari 16.4+.');
  ST.title=P.title;busy=true;$('go').disabled=$('gen').disabled=true;$('dl').style.display='none';$('v').style.display='none';c.style.display='block';$('bar').style.display='block';$('sc').style.display='none';
+ BADCLIPS.clear();Object.values(ST.clip).forEach(a=>{a.bad=false;a.fails=0});await keepAwake();say('Starting export ('+VER+')...');if(document.hidden)say('Starting export ('+VER+') - keep this tab visible!');
  const miss=await loadAssets(P);const MUSIC=SL.music||(P.music&&fileFor(P.music))||null;
  try{await Promise.all(['400 46px','700 50px','400 30px'].map(s=>document.fonts.load(s+' Inter')))}catch(e){}
  const fps=+$('fps').value||15,S=+$('res').value,cw=Math.round(W*S)&~1,ch=Math.round(H*S)&~1;
@@ -318,18 +334,18 @@ $('gen').onclick=async()=>{
      try{enc.close()}catch(_){}err=null;enc=mk(retries>=2);needKey=true;await tick()}
    }
    f.close();
-   if(enc.encodeQueueSize>12)while(enc.encodeQueueSize>4&&!err&&enc.state!=='closed')await tick();
-   if(i%60===0){const p=i/n,el=(performance.now()-t0)/1000;$('pb').style.width=p*100+'%';say(note+'Rendering '+Math.round(p*100)+'% '+(p>0.03?'(about '+Math.round(el/p-el)+'s left)':'')+' - keep this tab open');await tick()}
+   if(enc.encodeQueueSize>12){const qt=performance.now();while(enc.encodeQueueSize>4&&!err&&enc.state!=='closed'&&performance.now()-qt<8000)await tick()}
+   if(i%10===0){const sc0=sceneAt(P,t),p=i/n,el=(performance.now()-t0)/1000;$('pb').style.width=p*100+'%';say(note+(document.hidden?'TAB HIDDEN - switch back to this tab. ':'')+'Rendering '+Math.round(p*100)+'% ['+(sc0.clip?sc0.file:'chat')+' @'+mmss(t)+'] '+(p>0.03?'(about '+Math.round(el/p-el)+'s left)':'')+' - keep this tab open');await tick()}
   }
-  try{await enc.flush()}catch(e){throw Error('Video encoder failed at the end: '+((err&&err.message)||e.message))}
+  try{await withTimeout(enc.flush(),120000,'timed out')}catch(e){throw Error('Video encoder failed at the end: '+((err&&err.message)||e.message))}
   if(acfg){say('Adding music...');const ae=new AudioEncoder({output:(k,m)=>mx.addAudioChunk(k,m),error:e=>err=e});ae.configure(acfg);
    const ch2=acfg.numberOfChannels,sr=ab.sampleRate,tot=Math.min(ab.length,Math.round(P.end*sr)),B=16384,d0=ab.getChannelData(0),d1=ch2>1?ab.getChannelData(1):null;
    for(let p=0;p<tot;p+=B){const m=Math.min(B,tot-p),buf=new Float32Array(m*ch2);buf.set(d0.subarray(p,p+m),0);if(d1)buf.set(d1.subarray(p,p+m),m);
     const ad=new AudioData({format:'f32-planar',sampleRate:sr,numberOfFrames:m,numberOfChannels:ch2,timestamp:Math.round(p/sr*1e6),data:buf});ae.encode(ad);ad.close();
-    while(ae.encodeQueueSize>16)await tick()}
-   await ae.flush();if(err)throw err}
+    {const qt=performance.now();while(ae.encodeQueueSize>16&&!err&&performance.now()-qt<8000)await tick()}}
+   await withTimeout(ae.flush(),120000,'Audio encoder timed out');if(err)throw err}
   mx.finalize();finish(new Blob([mx.target.buffer],{type:'video/mp4'}));
-  say(note+(miss.length?'Empty slots (shown blank): '+miss.join(', ')+'\n':'')+'Done in '+Math.round((performance.now()-t0)/1000)+'s. Name your video above, then click Download.');
- }catch(e){console.error(e);say('Export failed: '+(e.message||e));$('go').disabled=$('gen').disabled=false;$('bar').style.display='none';busy=false}
+  say(note+(BADCLIPS.size?'These clips could not be stepped through and show a frozen frame: '+[...BADCLIPS].join(', ')+'\n':'')+(miss.length?'Empty slots (shown blank): '+miss.join(', ')+'\n':'')+'['+VER+'] Done in '+Math.round((performance.now()-t0)/1000)+'s. Name your video above, then click Download.');
+ }catch(e){console.error(e);say('Export failed: '+(e.message||e));$('go').disabled=$('gen').disabled=false;$('bar').style.display='none';busy=false;letSleep()}
 };
 </script></main></body></html>
