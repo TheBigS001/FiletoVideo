@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Script to Video (v13)</title>
+<title>Script to Video (v14)</title>
 <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -197,17 +197,17 @@ function layout(g,sc,li,z){
  let iw=0,ih=0;if(im){const k=Math.min(420/im.width,300/im.height);iw=im.width*k;ih=im.height*k}
  g.font='400 46px '+F;let tw=380;rows.forEach(r=>{tw=Math.max(tw,g.measureText(r).width)});g.font='700 50px '+F;const hn=g.measureText(sc.sp).width;g.font='400 28px '+F;tw=Math.max(tw,iw,hn+20+g.measureText(sc.tm).width+12);const cw=Math.min(1260,(TX-CX0)+tw+64),base=PAD+116+(rows.length-1)*LH,h=Math.max(2*AR+2*PAD,base+(im?24+ih:0)+PAD),L={rows,im,iw,ih,h,base,cw};m.set(ck,L);return L;
 }
-function pickZ(g,sc,li){const b=sc.lines[li].fx.big;let z=b?(typeof b=='number'?b:1.75):1,L=layout(g,sc,li,z);for(let k=0;k<3;k++){const zz=Math.min(z,(W-100)/1.06/L.cw,H*0.62/1.06/L.h);if(Math.abs(zz-z)<0.002)break;z=zz;L=layout(g,sc,li,z)}return{z,L}}
+function pickZ(g,sc,li){const b=sc.lines[li].fx.big;let z=b?Math.min(1.3,typeof b=='number'?b:1.3):1,L=layout(g,sc,li,z);for(let k=0;k<3;k++){const zz=Math.min(z,(W-100)/1.06/L.cw,H*0.62/1.06/L.h);if(Math.abs(zz-z)<0.002)break;z=zz;L=layout(g,sc,li,z)}return{z,L}}
 function lineState(sc,t){let li=0;for(let j=0;j<sc.lines.length;j++)if(sc.lines[j].t<=t)li=j;const ln=sc.lines[li],lend=li+1<sc.lines.length?sc.lines[li+1].t:sc.end,u=t-ln.t,p=clamp(u/Math.max(0.01,lend-ln.t),0,1);return{li,ln,u,p}}
 function drift(g,t,col){for(let i=0;i<3;i++){const x=W*(0.2+0.3*i)+Math.sin(t*0.25+i*2)*160,y=H*(0.3+0.2*i)+Math.cos(t*0.2+i*3)*90,r=340,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,rgba(col,0.11));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}}
 function drawMsg(g,sc,t){
- const{li,ln,u,p}=lineState(sc,t),{z,L}=pickZ(g,sc,li),pop=1-Math.pow(1-Math.min(1,u/0.3),3),zf=z*(0.95+0.05*pop+(ln.fx.big?0.05:0.03)*p),col=nameColor(sc.sp);
+ const{li,ln,u}=lineState(sc,t),{z,L:Lf}=pickZ(g,sc,sc.lines.length-1),L=layout(g,sc,li,z),Lp=li>0?layout(g,sc,li-1,z):null,uu=Math.max(0,u),ts=Math.max(0,t-sc.t0),pop=1-Math.pow(1-Math.min(1,ts/0.35),3),ge=1-Math.pow(1-Math.min(1,uu/0.25),3),hh=Lp?Lp.h+(L.h-Lp.h)*ge:L.h,bump=ln.fx.big?0.045*Math.sin(Math.PI*Math.min(1,uu/0.45)):0,zf=z*(0.94+0.06*pop+0.03*clamp(ts/Math.max(0.01,sc.end-sc.t0),0,1)+bump),col=nameColor(sc.sp);
  bg(g,col);drift(g,t,col);if(on(ln.fx,'rays',u))rays(g,t);g.fillStyle='rgba(255,255,255,0.38)';g.font='600 30px '+F;g.textAlign='center';g.fillText('# '+(ST.title||'chat'),W/2,64);g.textAlign='left';
- g.save();g.globalAlpha=Math.max(0,Math.min(1,0.15+pop*1.2));g.translate(W/2,H/2);g.scale(zf,zf);g.translate(-(CX0+L.cw/2),0);
- const y0=-L.h/2,cw=L.cw;
- g.fillStyle='rgba(0,0,0,0.35)';rr(g,CX0,y0+12,cw,L.h,30);g.fill();
- const gf=g.createLinearGradient(0,y0,0,y0+L.h);gf.addColorStop(0,'#2e3040');gf.addColorStop(1,'#232532');rr(g,CX0,y0,cw,L.h,30);g.fillStyle=gf;g.fill();g.lineWidth=2;g.strokeStyle='rgba(255,255,255,0.10)';rr(g,CX0+1,y0+1,cw-2,L.h-2,29);g.stroke();
- g.fillStyle=col;rr(g,CX0+14,y0+26,8,L.h-52,4);g.fill();
+ g.save();g.globalAlpha=Math.max(0,Math.min(1,0.15+pop*1.2));g.translate(W/2,H/2);g.scale(zf,zf);g.translate(-(CX0+Lf.cw/2),0);
+ const y0=-Lf.h/2,cw=Lf.cw;
+ g.fillStyle='rgba(0,0,0,0.35)';rr(g,CX0,y0+12,cw,hh,30);g.fill();
+ const gf=g.createLinearGradient(0,y0,0,y0+hh);gf.addColorStop(0,'#2e3040');gf.addColorStop(1,'#232532');rr(g,CX0,y0,cw,hh,30);g.fillStyle=gf;g.fill();g.lineWidth=2;g.strokeStyle='rgba(255,255,255,0.10)';rr(g,CX0+1,y0+1,cw-2,hh-2,29);g.stroke();
+ g.fillStyle=col;rr(g,CX0+14,y0+26,8,hh-52,4);g.fill();
  const cx=CX0+36+AR,cy=y0+PAD+AR;g.lineWidth=4;g.strokeStyle=col;g.beginPath();g.arc(cx,cy,AR+7,0,6.3);g.stroke();drawAv(g,cx,cy,AR,ST.av[sc.sp]);
  g.textAlign='left';g.font='700 50px '+F;const nw=g.measureText(sc.sp).width,ny=y0+PAD+46;
  g.fillStyle=col;g.fillText(sc.sp,TX,ny);
@@ -218,7 +218,7 @@ function drawMsg(g,sc,t){
 }
 function drawClip(g,sc,t){
  const a=ST.clip[sc.file],u=t-sc.t0,d=sc.end-sc.t0;g.fillStyle='#07080f';g.fillRect(0,0,W,H);
- if(a&&a.video){const v=a.el;if(v&&v.videoWidth){const k=Math.min(W/v.videoWidth,H/v.videoHeight),w=v.videoWidth*k,h=v.videoHeight*k;g.drawImage(v,(W-w)/2,(H-h)/2,w,h)}}
+ if(a&&a.video){const v=a.el;if(v&&v.videoWidth){if(!a.dw){a.dw=v.videoWidth;a.dh=v.videoHeight}const k=Math.min(W/a.dw,H/a.dh),w=a.dw*k,h=a.dh*k;g.drawImage(v,(W-w)/2,(H-h)/2,w,h)}}
  else if(a){const im=a.el,k=Math.min(W/im.width,H/im.height)*0.94,w=im.width*k,h=im.height*k,zz=1+0.12*clamp(u/d,0,1),x0=(W-w)/2,y0=(H-h)/2;
   g.save();rr(g,x0,y0,w,h,30);g.clip();g.translate(W/2,H/2);g.scale(zz,zz);g.drawImage(im,-w/2,-h/2,w,h);g.restore();g.lineWidth=5;g.strokeStyle='rgba(255,255,255,0.35)';rr(g,x0,y0,w,h,30);g.stroke()}
  else{g.fillStyle='#8f86b3';g.font='700 40px '+F;g.textAlign='center';g.fillText('Missing clip: '+sc.file,W/2,H/2);g.textAlign='left'}
@@ -228,11 +228,11 @@ const FXK=['pink','hearts','snow','coins','fire','rays'];
 function frameKey(P,t){const sc=sceneAt(P,t);
  if(sc.clip){const a=ST.clip[sc.file];if((a&&a.video)||FXK.some(k=>on(sc.fx,k,t-sc.t0)))return null;return sc.t0+'c'+t}
  const{li,ln,u,p}=lineState(sc,t);if(FXK.some(k=>on(ln.fx,k,u)))return null;return sc.t0+'m'+li+'q'+p}
-function drawFrame(g,P,t){const sc=sceneAt(P,t);if(sc.clip)drawClip(g,sc,t);else drawMsg(g,sc,t)}
+function drawFrame(g,P,t){const sc=sceneAt(P,t);g.save();try{if(sc.clip)drawClip(g,sc,t);else drawMsg(g,sc,t)}finally{g.restore();g.globalAlpha=1}}
 //CORE-END
 const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d');
 const say=t=>$('m').textContent=t;
-const VER='v13';const BUILD='v13 - build 2026-12-16 J (profile pictures upload)';
+const VER='v14';const BUILD='v14 - build 2026-12-16 K (stable zoom + smooth growth)';
 const _mc=new MessageChannel();
 document.getElementById('vt').textContent='Updated code running: '+BUILD+'  |  page opened '+new Date().toLocaleTimeString();console.log('Script to Video',BUILD);
 let ABORT=false,LASTPROG=0,CURT=0,WD=null;
@@ -340,7 +340,7 @@ async function renderAt(g,t){const s=sceneAt(P,t);
  if(s.clip){const a=ST.clip[s.file];
   if(a&&a.video){
    if(CUR!==s.file){releaseVids(s.file);CUR=s.file}
-   if(!a.el&&!a.bad){a.el=await loadVid(a.file);a.fails=0;if(!a.el){a.bad=true;BADCLIPS.add(s.file)}}
+   if(!a.el&&!a.bad){a.el=await loadVid(a.file);a.fails=0;a.dw=0;if(!a.el){a.bad=true;BADCLIPS.add(s.file)}}
    if(a.el&&!a.bad){const dur=isFinite(a.el.duration)?a.el.duration:0,ok=await seekV(a.el,clamp(t-s.t0,0,Math.max(0,dur-0.05)));if(ok)a.fails=0;else{a.fails=(a.fails||0)+1;if(a.fails>=4){a.bad=true;BADCLIPS.add(s.file);console.warn('Clip cannot be seeked, holding its last frame:',s.file)}}}
   }
  }else if(CUR){releaseVids(null);CUR=null}
