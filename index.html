@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Script to Video (v10)</title>
+<title>Script to Video (v11)</title>
 <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -43,6 +43,29 @@ video{display:none}
 .ch input[type=color]{width:100%;height:32px;border:2px solid #000;border-radius:8px;padding:0;background:#fff;margin-top:6px}
 .ch button{padding:5px 12px;font-size:14px;margin-top:6px}
 .vb{display:inline-flex;align-items:center;gap:8px;border:2px solid #000;border-radius:999px;padding:4px 14px;font-size:13px;margin:0 0 14px;background:#fff}.vb i{width:10px;height:10px;border-radius:50%;background:#1db954;display:inline-block}
+
+body{background:linear-gradient(160deg,#fbf8f3,#efe9e0 60%,#e9e2d8) fixed}
+h1{color:#6b3f1d;font-size:46px;letter-spacing:-1.5px}
+h1::after{content:"";display:block;width:64px;height:6px;border-radius:3px;background:#c98b4e;margin-top:10px}
+.sub{font-size:19px;color:#5a5247}
+.card{border-radius:18px;box-shadow:6px 6px 0 #000,0 18px 40px rgba(60,40,20,.12);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 #000,0 22px 46px rgba(60,40,20,.16)}
+label{color:#6b3f1d}
+button{border-radius:12px;background:#6b3f1d;border-color:#000;box-shadow:3px 3px 0 #000;transition:.15s}
+button:hover{background:#c98b4e;color:#000;transform:translate(-1px,-1px);box-shadow:4px 4px 0 #000}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+#dl,#cx{background:#fff;color:#000}
+textarea,input[type=text],select{border-radius:12px;transition:box-shadow .15s}
+textarea:focus,input[type=text]:focus,select:focus{box-shadow:0 0 0 4px rgba(201,139,78,.45)}
+.slot{border-radius:14px;background:#fffdfa;transition:background .15s,transform .15s}
+.slot:hover{background:#fbf3e8;transform:translateX(3px)}
+.bar{height:16px;border:2px solid #000;border-radius:999px;overflow:hidden;background:#fff}
+#pb{background:linear-gradient(90deg,#c98b4e,#6b3f1d);transition:width .25s}
+#m{white-space:pre-wrap;margin-top:14px;padding:12px 16px;border-left:6px solid #c98b4e;background:#fbf3e8;border-radius:0 12px 12px 0;font-size:16px;min-height:0}
+#m:empty{display:none}
+canvas#c,video{border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
+.vb{border-color:#6b3f1d;background:#fffdfa}
+@media(max-width:600px){h1{font-size:34px}.card{padding:16px}.slot{flex-wrap:wrap}}
 </style></head><body><main>
 <h1>Script to Video</h1>
 <p class="sub">Turn a script into a chat-story video with clips, effects and music.</p>
@@ -175,9 +198,10 @@ function layout(g,sc,li,z){
 }
 function pickZ(g,sc,li){const b=sc.lines[li].fx.big;let z=b?(typeof b=='number'?b:1.75):1,L=layout(g,sc,li,z);for(let k=0;k<3;k++){const zz=Math.min(z,(W-100)/1.06/L.cw,H*0.62/1.06/L.h);if(Math.abs(zz-z)<0.002)break;z=zz;L=layout(g,sc,li,z)}return{z,L}}
 function lineState(sc,t){let li=0;for(let j=0;j<sc.lines.length;j++)if(sc.lines[j].t<=t)li=j;const ln=sc.lines[li],lend=li+1<sc.lines.length?sc.lines[li+1].t:sc.end,u=t-ln.t,p=clamp(u/Math.max(0.01,lend-ln.t),0,1);return{li,ln,u,p}}
+function drift(g,t,col){for(let i=0;i<3;i++){const x=W*(0.2+0.3*i)+Math.sin(t*0.25+i*2)*160,y=H*(0.3+0.2*i)+Math.cos(t*0.2+i*3)*90,r=340,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,rgba(col,0.11));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}}
 function drawMsg(g,sc,t){
  const{li,ln,u,p}=lineState(sc,t),{z,L}=pickZ(g,sc,li),pop=1-Math.pow(1-Math.min(1,u/0.3),3),zf=z*(0.95+0.05*pop+(ln.fx.big?0.05:0.03)*p),col=nameColor(sc.sp);
- bg(g,col);if(on(ln.fx,'rays',u))rays(g,t);g.fillStyle='rgba(255,255,255,0.38)';g.font='600 30px '+F;g.textAlign='center';g.fillText('# '+(ST.title||'chat'),W/2,64);g.textAlign='left';
+ bg(g,col);drift(g,t,col);if(on(ln.fx,'rays',u))rays(g,t);g.fillStyle='rgba(255,255,255,0.38)';g.font='600 30px '+F;g.textAlign='center';g.fillText('# '+(ST.title||'chat'),W/2,64);g.textAlign='left';
  g.save();g.globalAlpha=Math.max(0,Math.min(1,0.15+pop*1.2));g.translate(W/2,H/2);g.scale(zf,zf);g.translate(-(CX0+L.cw/2),0);
  const y0=-L.h/2,cw=L.cw;
  g.fillStyle='rgba(0,0,0,0.35)';rr(g,CX0,y0+12,cw,L.h,30);g.fill();
@@ -207,7 +231,7 @@ function drawFrame(g,P,t){const sc=sceneAt(P,t);if(sc.clip)drawClip(g,sc,t);else
 //CORE-END
 const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d');
 const say=t=>$('m').textContent=t;
-const VER='v10';const BUILD='v10 - build 2026-12-16 G (tested layout, header fit)';
+const VER='v11';const BUILD='v11 - build 2026-12-16 H (new site design + animated background)';
 const _mc=new MessageChannel();
 document.getElementById('vt').textContent='Updated code running: '+BUILD+'  |  page opened '+new Date().toLocaleTimeString();console.log('Script to Video',BUILD);
 let ABORT=false,LASTPROG=0,CURT=0,WD=null;
