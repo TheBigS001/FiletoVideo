@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Script to Video (v7)</title>
+<title>Script to Video (v10)</title>
 <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -116,7 +116,7 @@ function parse(src){
  P.end=t;return P;
 }
 function sceneAt(P,t){let a=0,b=P.scenes.length-1;while(a<b){const m=(a+b+1)>>1;if(P.scenes[m].t0<=t)a=m;else b=m-1}return P.scenes[a]}
-function wrapText(g,s,font,w){g.font=font;const r=[];let k='';for(const o of s.split(/\s+/)){const n=k?k+' '+o:o;if(g.measureText(n).width>w&&k){r.push(k);k=o}else k=n}r.push(k);return r}
+function wrapText(g,s,font,w){g.font=font;const r=[];let k='';for(const o of s.split(/\s+/)){const n=k?k+' '+o:o;if(g.measureText(n).width>w&&k){r.push(k);k=o}else k=n}r.push(k);if(r.length>1&&r[r.length-1].length<=4&&!/[A-Za-z0-9]/.test(r[r.length-1]))r[r.length-2]+=' '+r.pop();return r}
 const on=(fx,k,u)=>{const v=fx[k];return v===true||(typeof v=='number'&&u<v)};
 function heartPath(g,x,y,s,r){g.save();g.translate(x,y);g.rotate(r);g.beginPath();g.moveTo(0,s*0.9);g.bezierCurveTo(-s*1.5,-s*0.1,-s*0.9,-s*1.2,0,-s*0.45);g.bezierCurveTo(s*0.9,-s*1.2,s*1.5,-s*0.1,0,s*0.9);g.closePath();g.restore()}
 function sparkle(g,x,y,r){g.beginPath();g.moveTo(x,y-r);g.quadraticCurveTo(x,y,x+r,y);g.quadraticCurveTo(x,y,x,y+r);g.quadraticCurveTo(x,y,x-r,y);g.quadraticCurveTo(x,y,x,y-r);g.fill()}
@@ -168,18 +168,18 @@ function drawAv(g,cx,cy,R,a){
 const AR=70,PAD=34,CX0=64,CX1=1216,TX=270,LH=58,LC=new WeakMap();
 function layout(g,sc,li,z){
  let m=LC.get(sc);if(!m){m=new Map();LC.set(sc,m)}const ck=li+'|'+z.toFixed(3),hit=m.get(ck);if(hit)return hit;
- const wrapW=Math.min(CX1-TX-40,W/z-TX-110),rows=[];let im=null;
+ const wrapW=Math.min(CX1-TX-112,(W-110)/z-(TX-CX0)-70),rows=[];let im=null;
  for(let j=0;j<=li;j++){wrapText(g,sc.lines[j].tx,'400 46px '+F,wrapW).forEach(r=>rows.push(r));const nm=sc.lines[j].fx.img;if(nm&&ST.img[nm]&&!im)im=ST.img[nm]}
  let iw=0,ih=0;if(im){const k=Math.min(420/im.width,300/im.height);iw=im.width*k;ih=im.height*k}
- const base=PAD+116+(rows.length-1)*LH,h=Math.max(2*AR+2*PAD,base+(im?24+ih:0)+PAD),L={rows,im,iw,ih,h,base};m.set(ck,L);return L;
+ g.font='400 46px '+F;let tw=380;rows.forEach(r=>{tw=Math.max(tw,g.measureText(r).width)});g.font='700 50px '+F;const hn=g.measureText(sc.sp).width;g.font='400 28px '+F;tw=Math.max(tw,iw,hn+20+g.measureText(sc.tm).width+12);const cw=Math.min(1260,(TX-CX0)+tw+64),base=PAD+116+(rows.length-1)*LH,h=Math.max(2*AR+2*PAD,base+(im?24+ih:0)+PAD),L={rows,im,iw,ih,h,base,cw};m.set(ck,L);return L;
 }
-function pickZ(g,sc,li){const b=sc.lines[li].fx.big;let z=b?(typeof b=='number'?b:1.75):1,L=layout(g,sc,li,z);if(L.h*z>H*0.66){z=H*0.66/L.h;L=layout(g,sc,li,z)}return{z,L}}
-function lineState(sc,t){let li=0;for(let j=0;j<sc.lines.length;j++)if(sc.lines[j].t<=t)li=j;const ln=sc.lines[li],lend=li+1<sc.lines.length?sc.lines[li+1].t:sc.end,u=t-ln.t,p=Math.round(clamp(u/Math.max(0.01,lend-ln.t),0,1)*8)/8;return{li,ln,u,p}}
+function pickZ(g,sc,li){const b=sc.lines[li].fx.big;let z=b?(typeof b=='number'?b:1.75):1,L=layout(g,sc,li,z);for(let k=0;k<3;k++){const zz=Math.min(z,(W-100)/1.06/L.cw,H*0.62/1.06/L.h);if(Math.abs(zz-z)<0.002)break;z=zz;L=layout(g,sc,li,z)}return{z,L}}
+function lineState(sc,t){let li=0;for(let j=0;j<sc.lines.length;j++)if(sc.lines[j].t<=t)li=j;const ln=sc.lines[li],lend=li+1<sc.lines.length?sc.lines[li+1].t:sc.end,u=t-ln.t,p=clamp(u/Math.max(0.01,lend-ln.t),0,1);return{li,ln,u,p}}
 function drawMsg(g,sc,t){
- const{li,ln,u,p}=lineState(sc,t),{z,L}=pickZ(g,sc,li),zf=z*(1+(ln.fx.big?0.07:0.05)*p),col=nameColor(sc.sp);
- bg(g,col);if(on(ln.fx,'rays',u))rays(g,t);
- g.save();g.translate(W*0.08,H/2);g.scale(zf,zf);g.translate(-W*0.08,0);
- const y0=-L.h/2,cw=CX1-CX0;
+ const{li,ln,u,p}=lineState(sc,t),{z,L}=pickZ(g,sc,li),pop=1-Math.pow(1-Math.min(1,u/0.3),3),zf=z*(0.95+0.05*pop+(ln.fx.big?0.05:0.03)*p),col=nameColor(sc.sp);
+ bg(g,col);if(on(ln.fx,'rays',u))rays(g,t);g.fillStyle='rgba(255,255,255,0.38)';g.font='600 30px '+F;g.textAlign='center';g.fillText('# '+(ST.title||'chat'),W/2,64);g.textAlign='left';
+ g.save();g.globalAlpha=Math.max(0,Math.min(1,0.15+pop*1.2));g.translate(W/2,H/2);g.scale(zf,zf);g.translate(-(CX0+L.cw/2),0);
+ const y0=-L.h/2,cw=L.cw;
  g.fillStyle='rgba(0,0,0,0.35)';rr(g,CX0,y0+12,cw,L.h,30);g.fill();
  const gf=g.createLinearGradient(0,y0,0,y0+L.h);gf.addColorStop(0,'#2e3040');gf.addColorStop(1,'#232532');rr(g,CX0,y0,cw,L.h,30);g.fillStyle=gf;g.fill();g.lineWidth=2;g.strokeStyle='rgba(255,255,255,0.10)';rr(g,CX0+1,y0+1,cw-2,L.h-2,29);g.stroke();
  g.fillStyle=col;rr(g,CX0+14,y0+26,8,L.h-52,4);g.fill();
@@ -192,8 +192,8 @@ function drawMsg(g,sc,t){
  g.restore();fxLayer(g,ln.fx,t,u);
 }
 function drawClip(g,sc,t){
- const a=ST.clip[sc.file],u=t-sc.t0,d=sc.end-sc.t0;g.fillStyle='#07080f';g.fillRect(0,0,W,H);
- if(a&&a.video){const v=a.el;if(v&&v.videoWidth){const k=Math.min(W/v.videoWidth,H/v.videoHeight),w=v.videoWidth*k,h=v.videoHeight*k;g.drawImage(v,(W-w)/2,(H-h)/2,w,h)}}
+ const a=ST.clip[sc.file],u=t-sc.t0,d=sc.end-sc.t0;bg(g,'#8f86b3');
+ if(a&&a.video){const v=a.el;if(v&&v.videoWidth){const k=Math.min((W-110)/v.videoWidth,(H-110)/v.videoHeight),w=v.videoWidth*k,h=v.videoHeight*k,x0=(W-w)/2,y0=(H-h)/2;g.save();g.fillStyle='rgba(0,0,0,0.4)';rr(g,x0,y0+10,w,h,26);g.fill();rr(g,x0,y0,w,h,26);g.clip();g.drawImage(v,x0,y0,w,h);g.restore();g.lineWidth=3;g.strokeStyle='rgba(255,255,255,0.25)';rr(g,x0,y0,w,h,26);g.stroke()}}
  else if(a){const im=a.el,k=Math.min(W/im.width,H/im.height)*0.94,w=im.width*k,h=im.height*k,zz=1+0.12*clamp(u/d,0,1),x0=(W-w)/2,y0=(H-h)/2;
   g.save();rr(g,x0,y0,w,h,30);g.clip();g.translate(W/2,H/2);g.scale(zz,zz);g.drawImage(im,-w/2,-h/2,w,h);g.restore();g.lineWidth=5;g.strokeStyle='rgba(255,255,255,0.35)';rr(g,x0,y0,w,h,30);g.stroke()}
  else{g.fillStyle='#8f86b3';g.font='700 40px '+F;g.textAlign='center';g.fillText('Missing clip: '+sc.file,W/2,H/2);g.textAlign='left'}
@@ -201,13 +201,13 @@ function drawClip(g,sc,t){
 }
 const FXK=['pink','hearts','snow','coins','fire','rays'];
 function frameKey(P,t){const sc=sceneAt(P,t);
- if(sc.clip){const a=ST.clip[sc.file];if((a&&a.video)||FXK.some(k=>on(sc.fx,k,t-sc.t0)))return null;return sc.t0+'c'+Math.round(clamp((t-sc.t0)/(sc.end-sc.t0),0,1)*24)}
+ if(sc.clip){const a=ST.clip[sc.file];if((a&&a.video)||FXK.some(k=>on(sc.fx,k,t-sc.t0)))return null;return sc.t0+'c'+t}
  const{li,ln,u,p}=lineState(sc,t);if(FXK.some(k=>on(ln.fx,k,u)))return null;return sc.t0+'m'+li+'q'+p}
 function drawFrame(g,P,t){const sc=sceneAt(P,t);if(sc.clip)drawClip(g,sc,t);else drawMsg(g,sc,t)}
 //CORE-END
 const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d');
 const say=t=>$('m').textContent=t;
-const VER='v7';const BUILD='v7 - build 2026-12-16 D (720p 30fps default)';
+const VER='v10';const BUILD='v10 - build 2026-12-16 G (tested layout, header fit)';
 const _mc=new MessageChannel();
 document.getElementById('vt').textContent='Updated code running: '+BUILD+'  |  page opened '+new Date().toLocaleTimeString();console.log('Script to Video',BUILD);
 let ABORT=false,LASTPROG=0,CURT=0,WD=null;
