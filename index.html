@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Script to Video (v15)</title>
+<title>Script to Video (v16)</title>
 <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -72,39 +72,40 @@ canvas#c,video{border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
 <div class="vb"><i></i><span id="vt"></span></div>
 <div class="card">
 <label>1. Script</label>
-<p>The full script, a library of named clips and pictures, the profile pictures and the music are all built into this page. Just click Create video, then Generate video. Message lines: <code>seconds|Speaker|time|text{effects}</code>. Start the text with <code>+</code> to add a line to the current message. To show a built-in clip just name it: <code>3|CLIP|shrek</code> (or <code>3|shrek</code>). To put a built-in picture in a message use <code>{img=zoro}</code>. The full list of names is shown under Files. Effects: <code>big hearts pink fire snow coins rays img=Name</code> (add <code>=seconds</code> to limit, e.g. <code>fire=1.5</code>). Optional: <code>@slot key|Label</code> names an upload slot.</p>
+<p>Write or paste your own script here (or load a .txt file) - it works for any video. Message lines: <code>seconds|Speaker|time|text{effects}</code>. Start the text with <code>+</code> to add a line to the current message. <b>Call a clip like an effect, on its own line:</b> <code>3|{shrek}</code> (effects in the same braces: <code>3|{shrek,hearts}</code>). Put a picture in a message with <code>{img=zoro}</code>. Effects: <code>big hearts pink fire snow coins rays</code> (add <code>=seconds</code> to limit, e.g. <code>fire=1.5</code>). A library of clips, pictures and profile pictures is built in; anything else you can add below after clicking Create video.</p>
+<details style="margin:0 0 12px"><summary style="cursor:pointer;font-weight:bold">Show the built-in clip and picture names</summary><p id="lib" style="font-size:14px;margin-top:8px"></p></details>
 <input type="file" id="f" accept=".txt,text/plain">
 <textarea id="s"># One Piece - Nami's crush list (Discord chat story)
 # Format: seconds|Speaker|time|text{effects}   (+ at start of text = extra line in the same message)
-# Library clips (use: seconds|CLIP|name  or just  seconds|name ): brook-shocked, chopper-dance, chopper-happy, chopper-meme, crying-man, crying-mouth, dog, luffy-excited, man-wall, michael-jordan, nami-annoyed, nami-blush, nami-eyes-closed, nami-grin, nami-happy, nami-running, nami-smirk, nami-sparkle, no-parking-man, purple-meme, red-cap-man, robin-hearts, robin-hugs-chopper, robin-smile, robin-smirk, sanji-crying, sanji-heart-eye, sanji-laugh, sanji-nosebleed, sanji-plaster, sanji-shocked, sanji-tongue, shrek, suit-man, suit-man-2, thank-you-for-watching, the-rock, usopp-sweat, usopp-unimpressed, vivi-luffy, zoro-side-eye, zoro-sweat, zoro-unimpressed
-# Library pictures (use in a message: {img=name}): , , , -treasure, i-suit, n, n, p, y
+# Clips are called like effects on their own line:  seconds|{clipname}   (e.g. 3|{shrek}, effects allowed: 3|{shrek,hearts})
+# Pictures go in a message:  {img=name}   (names are listed on the page under "Show the built-in clip and picture names")
 @title One Piece
 @music music
-1.5|CLIP|sanji-tongue
+1.5|{sanji-tongue}
 2|Sanji|07:01 PM|GUYS!! 🗣️🤯{big}
 2|Sanji|07:01 PM|EVERYONE GET IN HERE RIGHT NOW!! 💢
 2|Zoro|07:01 PM|Stop yelling, curly brows. 😒
 2.5|Zoro|07:01 PM|+You just woke me up from my nap 😑
-1.5|CLIP|zoro-unimpressed
+1.5|{zoro-unimpressed}
 2|Usopp|07:01 PM|What is going on, Sanji!? 😲
 2.5|Usopp|07:01 PM|Did Luffy eat our whole monthly food stack again!? 😨
 2|Chopper|07:01 PM|WHAT!! I SHOULD HIDE THEN!! 😨
-3.5|CLIP|chopper-meme
+3.5|{chopper-meme}
 2|Sanji|07:01 PM|NOO!!! It's something else... 😤
 2.5|Sanji|07:01 PM|While I was cleaning Nami-swan's room... 🫢
 2|Sanji|07:01 PM|I mean, cleaning Nami-swan's room is the... 😌{pink}
 1.5|Sanji|07:01 PM|greatest honor of my life! 😍{pink}
-1.5|CLIP|sanji-laugh
+1.5|{sanji-laugh}
 2.5|Sanji|07:01 PM|And I found this Holy Grail beneath her... 🫢
 2|Sanji|07:01 PM|PANTIES COLLECTION!! 🥹{rays}
 2|Luffy|07:01 PM|Holy Grail? 🤔{big}
 2|Brook|07:01 PM|Did someone say... PANTIES!! 😍{hearts}
-1.5|CLIP|brook-shocked
+1.5|{brook-shocked}
 2.5|Zoro|07:01 PM|I'm not interested in this... I'm going for a nap! 😑
 2.5|Sanji|07:01 PM|It's a little orange notebook! 😏
 2|Sanji|07:01 PM|And it says... 👀{big}
 1.5|Sanji|07:01 PM|"My Top 10 Crushes" on the cover! 🥰{hearts}
-4.5|CLIP|shrek
+4.5|{shrek}
 1.5|Zoro|07:01 PM|WHAT!? 🤯{big}
 2|Usopp|07:01 PM|Nami has a crush list!? 😳
 2|Zoro|07:01 PM|You stole the witch's diary? 💀
@@ -113,14 +114,14 @@ canvas#c,video{border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
 2|Sanji|07:01 PM|My name is definitely Number One! 😎🙌
 1.5|Sanji|07:01 PM|I am preparing my wedding vows right now! 😍{pink}
 2|Nami|07:02 PM|Oh? Is that so, Sanji? 💢
-2|CLIP|nami-smirk
+2|{nami-smirk}
 2|Sanji|07:02 PM|N-N-NAMI-SWAAAN!? 😨{big}
 2|Nami|07:02 PM|Did you really think you could snoop... 😒
 4|Nami|07:02 PM|around my drawer without me noticing? 😤
 1|Usopp|07:02 PM|RIP, Sanji. 🥲
 1|Usopp|07:02 PM|+He was a good cook. 💀
 3|Nami|07:02 PM|(Punches Sanji!!) Don't You Dare to Touch My Drawrs Again!!💢
-1.5|CLIP|nami-running
+1.5|{nami-running}
 1.5|Robin|07:02 PM|Fufufu... 🤭{big}
 2|Robin|07:02 PM|+This looks entertaining. 🙂
 2.5|Sanji|07:02 PM|I am so sorry, my beautiful tangerine! 🥲
@@ -128,21 +129,21 @@ canvas#c,video{border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
 2|Nami|07:02 PM|Give it back right now! 🗣️💢
 3|Robin|07:02 PM|(Sprouts a hand and snatches the notebook) Wait, Nami... 😏
 2|Robin|07:02 PM|Why don't you let him read it? 😉{hearts}
-2.5|CLIP|crying-mouth
+2.5|{crying-mouth}
 1.5|Nami|07:02 PM|What!? 😳{big}
 2|Robin|07:02 PM|The boys are so curious... 🤭
 3|Robin|07:02 PM|It would be quite amusing to see their reactions. 😌
 1.5|Nami|07:02 PM|Hmm... 🤔{big}
 2|Nami|07:02 PM|+Fine. But it will cost you! 😎
 2|Nami|07:02 PM|+10,000 Berries per rank! 🤌
-2|CLIP|nami-grin
+2|{nami-grin}
 3|Sanji|07:02 PM|I WILL PAY ANYTHING TO HEAR YOUR.... 🥺
 1|Sanji|07:02 PM|BEAUTIFUL THOUGHTS! 😍{pink}
 1.5|Zoro|07:02 PM|Simp. 😒{big}
 2|Sanji|07:03 PM|Alright, let's start this masterpiece! 😁
 3|Sanji|07:03 PM|Rank 10... 👀{fire}
 1.5|Sanji|07:03 PM|KUZAN 💀{img=kuzan}
-1.5|CLIP|the-rock
+1.5|{the-rock}
 2|Usopp|07:03 PM|AOKIJI!? 😲{big}
 1.5|Luffy|07:03 PM|The ice guy!? 😄
 2|Zoro|07:03 PM|An ex-Admiral? 💀
@@ -153,16 +154,16 @@ canvas#c,video{border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
 2|Nami|07:03 PM|And do you know how much money... 🤔
 2|Nami|07:03 PM|We would save on refrigeration!? 😂
 2.5|Zoro|07:03 PM|(Yawning) So it's just about saving money. 😒
-1|CLIP|zoro-sweat
+1|{zoro-sweat}
 2|Nami|07:03 PM|NOT JUST THAT! 😤
 2.5|Nami|07:03 PM|He could make ice cream for me anytime I want! 😘
 2|Luffy|07:03 PM|ICE CREAM!? 😍{big}
 2.5|Luffy|07:03 PM|+Wow, Nami, you have great taste! 😁
-1|CLIP|luffy-excited
+1|{luffy-excited}
 2.5|Usopp|07:03 PM|You realize he almost froze us to death, right? 💀
 2|Nami|07:03 PM|Details, Usopp! Details! 😑
 2|Nami|07:03 PM|+Now pay up! For the next rank! 🫰
-1.5|CLIP|nami-sparkle
+1.5|{nami-sparkle}
 2.5|Sanji|07:04 PM|(Handing over the cash while crying) 🥲
 2|Sanji|07:04 PM|Moving to... 🥺{rays}
 1.5|Sanji|07:04 PM|Rank 9... 👀{fire}
@@ -173,9 +174,9 @@ canvas#c,video{border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
 2|Zoro|07:04 PM|Wait a minute... 🤔{big}
 2.5|Zoro|07:04 PM|Nami, do you have a crush on Vivi... 👀
 2|Zoro|07:04 PM|or on her kingdom's wealth? 😐
-1.5|CLIP|zoro-side-eye
+1.5|{zoro-side-eye}
 2|Nami|07:04 PM|Both! 😉{big}
-2.5|CLIP|michael-jordan
+2.5|{michael-jordan}
 2|Nami|07:04 PM|She is beautiful, kind, and... 🥰{hearts}
 2.5|Nami|07:04 PM|+her family literally owns a country! 😌{hearts}
 2|Nami|07:04 PM|+Imagine the royal treasury! 😍{coins}
@@ -183,7 +184,7 @@ canvas#c,video{border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
 2.5|Nami|07:04 PM|+We took so many baths together! 🫢{hearts}
 1.5|Sanji|07:04 PM|(Nosebleeds violently) BATHS!? 🤯{pink}
 1|Sanji|07:04 PM|+I HAVE REACHED HEAVEN! 🥲
-2.5|CLIP|sanji-nosebleed
+2.5|{sanji-nosebleed}
 2|Usopp|07:04 PM|Sanji is down! We need a medic! 😨
 2|Robin|07:04 PM|Fufufu... Alabasta is quite wealthy 🤭
 3.5|Zoro|07:04 PM|She didn't even try to hide the gold digging... 💀
@@ -196,7 +197,7 @@ canvas#c,video{border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
 3|Luffy|07:05 PM|Torao is awesome! 😄
 1|Sanji|07:05 PM|HE IS A GRUMPY EMO FREAK! 💢
 2.5|Sanji|07:05 PM|WHY IS HE ON YOUR LIST, NAMI-SWAN!? 😨
-1.5|CLIP|sanji-shocked
+1.5|{sanji-shocked}
 2|Nami|07:05 PM|Oh please, Sanji. 😑{big}
 2|Nami|07:05 PM|He is a highly educated surgeon! 😌
 2.5|Nami|07:05 PM|Do you know how much doctors make!? 😏
@@ -205,31 +206,31 @@ canvas#c,video{border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
 2|Usopp|07:05 PM|There it is again... the money. 😑
 2.5|Nami|07:05 PM|A girl needs financial security, Usopp! 🫰
 2.5|Robin|07:05 PM|I must say, that Law is quite handsome... 😳{pink}
-1.5|CLIP|robin-hearts
+1.5|{robin-hearts}
 1.5|Nami|07:05 PM|See? Robin gets it! 😉{hearts}
 2|Zoro|07:05 PM|That doctor needs to DIE!!! 💢
-2|CLIP|man-wall
+2|{man-wall}
 2.5|Sanji|07:05 PM|I WILL BECOME A DOCTOR, NAMI-SWAN! AND... 🥺
 2|Sanji|07:05 PM|I WOULD CARRY YOUR BAGS FOR FREE! 🥲
 2|Robin|07:05 PM|Fufufu, poor cook-san. 🤭{hearts}
-1.5|CLIP|robin-smile
+1.5|{robin-smile}
 2|Sanji|07:06 PM|Okay, okay... (Pays money) 🥲
 3|Sanji|07:06 PM|Rank 7 is...{fire}
 3.5|Chopper|07:06 PM|EH!? Me!? 😳{hearts}
 2|Chopper|07:06 PM|(Does his happy dance) You idiot! 🥰{hearts}
 2|Chopper|07:06 PM|Putting me on your list... 😊{big}
 2|Chopper|07:06 PM|+doesn't make me happy, you bastard! 🥰{hearts}
-1.5|CLIP|chopper-dance
+1.5|{chopper-dance}
 2.5|Usopp|07:06 PM|He is literally melting into a puddle 😂
 2|Robin|07:06 PM|Actually, this one makes perfect sense. 😌
 2.5|Nami|07:06 PM|Exactly! Chopper is the cutest thing in the world! 😍{hearts}
 2|Nami|07:06 PM|I love cuddling with him when the ship gets cold! 😊{hearts}
 2.5|Nami|07:06 PM|He is basically a living, breathing, fluffy pillow! 🥰{hearts}
 2|Robin|07:06 PM|He is very adorable indeed. 🤭{pink}
-1.5|CLIP|robin-hugs-chopper
+1.5|{robin-hugs-chopper}
 2|Nami|07:06 PM|And he is the best doctor! 😌
 2.5|Luffy|07:06 PM|And he is emergency food! 😁
-2|CLIP|purple-meme
+2|{purple-meme}
 2|Chopper|07:06 PM|I AM NOT FOOD, LUFFY! 🗣️😨
 2|Sanji|07:07 PM|I am slowly losing my mind... 🥲
 2|Sanji|07:07 PM|Okay, Rank 6... 👀{fire}
@@ -237,23 +238,23 @@ canvas#c,video{border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
 1.5|Sanji|07:07 PM|NO! THIS HAS TO BE A TYPO! 🗣️💢
 2.5|Sanji|07:07 PM|USOPP!? 🤯{img=usopp,fire=1}
 2.5|Usopp|07:07 PM|(Stands up straight, flexing his muscles) 😎🙌
-5.5|CLIP|no-parking-man
+5.5|{no-parking-man}
 2|Usopp|07:07 PM|Hahaha! Of course! 😁
 2.5|Usopp|07:07 PM|The great Captain Usopp is irresistible! 😉
 1.5|Zoro|07:07 PM|PFAHAHAHA! 😂🫰
 2.5|Zoro|07:07 PM|+You have got to be kidding me 😂
 1.5|Sanji|07:07 PM|NAMI-SWAN! WHY IS HE RANK 6!? 🥲
 3|Sanji|07:07 PM|HE'S USELESS ALL THE TIME AND HIDES BEHIND YOU! 😤
-1.5|CLIP|sanji-crying
+1.5|{sanji-crying}
 2|Nami|07:07 PM|Well... you are very handy, Usopp! 🙂
 2.5|Nami|07:07 PM|You always upgrade my Clima-Tact for free! 😌
 1.5|Usopp|07:07 PM|Wait... 🤔{big}
 2.5|Usopp|07:07 PM|I'm on this list because I'm free manual labor? 🥲
-1.5|CLIP|usopp-sweat
+1.5|{usopp-sweat}
 2|Nami|07:07 PM|There is another thing... 👀
 2|Nami|07:07 PM|+I actually like your big long... 😏{pink}
 2.5|Usopp|07:07 PM|(Nervously blushing) My big long... 😳{pink}
-5.5|CLIP|dog
+5.5|{dog}
 1.5|Nami|07:07 PM|Your big long nose!! 😄{big}
 2.5|Usopp|07:07 PM|Ohh... I mean, that's also good... 😅
 3.5|Nami|07:07 PM|Okay, now pay for the next one!! 🫰
@@ -274,7 +275,7 @@ canvas#c,video{border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
 2.5|Nami|07:08 PM|And technically, since you owe me 300,000 Berries... 😉
 2|Nami|07:08 PM|with 300% interest... 👀{big}
 2|Nami|07:08 PM|+I basically own you! 🫰😎
-1.5|CLIP|nami-eyes-closed
+1.5|{nami-eyes-closed}
 2.5|Zoro|07:08 PM|YOU DEMON! I ALREADY PAID THAT BACK IN SKYPIEA! 🗣️💢
 2.5|Robin|07:08 PM|Fufufu... you will never escape her debt, Swordsman-san. 🤭
 2|Sanji|07:09 PM|I can't take this anymore! 😨
@@ -282,17 +283,17 @@ canvas#c,video{border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
 1|Sanji|07:09 PM|IT'S ME! SANJI!! 😍{img=sanji-suit}
 2|Sanji|07:09 PM|I AM NUMBER 4! 😁
 2|Sanji|07:09 PM|+I BEAT THE MOSSHEAD! 😂🙌
-1.5|CLIP|sanji-plaster
+1.5|{sanji-plaster}
 2|Zoro|07:09 PM|You are still only number four, idiot. 😒
 2.5|Zoro|07:09 PM|Just like your bounty! HAHAHA!! 😂
-3|CLIP|suit-man
+3|{suit-man}
 2|Sanji|07:09 PM|SHUT UP!! MOSSHEAD!! 🗣️💢
 3|Luffy|07:09 PM|Yay! Sanji made the list! 😄
 1|Sanji|07:09 PM|YOU DO LOVE ME! I KNEW IT! 🙆{pink}
 2.5|Sanji|07:09 PM|Tell them, Nami-swan! 🥰
 2|Sanji|07:09 PM|about my charming personality and... 😏{hearts}
 2|Sanji|07:09 PM|my handsome face! 😚{hearts}
-1.5|CLIP|sanji-heart-eye
+1.5|{sanji-heart-eye}
 2.5|Nami|07:09 PM|Well... you DO make the best desserts! 😌
 2|Nami|07:09 PM|And you never ask for a salary! 😉
 2.5|Nami|07:09 PM|You are like my own personal, free butler! 😉{hearts}
@@ -301,7 +302,7 @@ canvas#c,video{border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
 2|Sanji|07:09 PM|FOR THE REST OF MY LIFE, NAMI-SWAN! 😍{hearts}
 2|Usopp|07:09 PM|He is completely ignoring the fact that... 😑
 2.5|Usopp|07:09 PM|she is just using him for free labor. 😐
-1.5|CLIP|usopp-unimpressed
+1.5|{usopp-unimpressed}
 2.5|Zoro|07:09 PM|Let the idiot dream. He's still not Top 3 anyway. 😒
 2.5|Sanji|07:09 PM|WHO CARES!? I AM HIGHER THAN YOU! 🗣️💢
 2|Robin|07:09 PM|To be fair to the cook... 😌
@@ -319,19 +320,19 @@ canvas#c,video{border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
 2.5|Robin|07:10 PM|Fufufu... I am flattered, Navigator-san. 🤭{hearts}
 2|Robin|07:10 PM|You are quite charming yourself... 😘
 2|Robin|07:10 PM|I do not mind being a Sugar Mommy! 🤭{hearts}
-7.5|CLIP|red-cap-man
+7.5|{red-cap-man}
 1|Nami|07:10 PM|(Blushing) Oh my... Robin, you are so smooth! 🫢{pink}
-2|CLIP|nami-blush
+2|{nami-blush}
 2|Sanji|07:10 PM|I SUPPORT THIS, BUT... 😳
 2.5|Sanji|07:10 PM|I AM ALSO INCREDIBLY JEALOUS! 🗣️😨
 2.5|Chopper|07:10 PM|Yeah, Mommy Robin is really pretty! I get it! 😁{hearts}
-1.5|CLIP|chopper-happy
+1.5|{chopper-happy}
 2|Zoro|07:10 PM|This crew is completely insane. 😒
 2|Robin|07:10 PM|(Gets very close to Zoro) Ohh... 😏
 2.5|Robin|07:10 PM|+So you don't think I'm pretty, huh!? 🤭{hearts}
-1.5|CLIP|robin-smirk
+1.5|{robin-smirk}
 2|Zoro|07:10 PM|I-I didn't say that! Next, please!! 😳{pink}
-3|CLIP|suit-man-2
+3|{suit-man-2}
 1.5|Sanji|07:11 PM|Okay, okay... 🥺{rays}
 1.5|Sanji|07:11 PM|Rank 2 is...{fire}
 2.5|Sanji|07:11 PM|LUFFY!? 🗣️🤯{img=luffy,fire=1.5}
@@ -341,12 +342,12 @@ canvas#c,video{border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
 2.5|Sanji|07:11 PM|HOW DOES THIS RUBBER IDIOT BEAT ME!? 😤💢
 2|Usopp|07:11 PM|Explain yourself, Nami! 👀
 2.5|Nami|07:11 PM|Well... Luffy is... special. 🫢{pink}
-1.5|CLIP|nami-annoyed
+1.5|{nami-annoyed}
 1|Nami|07:11 PM|Well... Luffy is... special. 🫢
 1|Nami|07:11 PM|+He saved my village. 🥲
 10.5|Nami|07:11 PM|I trust him with my life... and my heart. 🥰{pink}
 2.5|Luffy|07:11 PM|Shishishi! And you are my awesome navigator! 😁
-3|CLIP|nami-happy
+3|{nami-happy}
 2|Usopp|07:11 PM|SHE IS BLUSHING! 😂🫰
 2|Robin|07:10 PM|My, my... Navigator-san has some... 🤭
 2|Robin|07:11 PM|+serious crush on him, huh!? 🤭{hearts}
@@ -367,29 +368,23 @@ canvas#c,video{border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
 2|Luffy|07:12 PM|Nami! Let's go find more of your crush! 😁
 2|Nami|07:12 PM|Now that's what I like to hear, Captain! 😎🙌
 2.5|Sanji|07:12 PM|I am going to cook a depression meal for myself... 🙂
-3|CLIP|crying-man
+3|{crying-man}
 2|Usopp|07:12 PM|Make me some too, Sanji! 🥲
 2.5|Luffy|07:12 PM|Sanji! Make me a giant meat on the bone... 😁
 2|Luffy|07:12 PM|to celebrate my Rank 2! 😁
 2|Zoro|07:12 PM|This Crew is Full if Idiots... 😒
-11.6|CLIP|thank-you-for-watching
-</textarea>
-<p style="margin:14px 0 0"><button id="go">Create video</button></p>
+11.6|{thank-you-for-watching}</textarea>
+<p style="margin:14px 0 0"><button id="go">Create video</button> <button id="clr" type="button" style="background:#fff;color:#000">Clear script</button> <button id="ex" type="button" style="background:#fff;color:#000">Load the example script</button></p>
 </div>
-<div class="card" id="files" style="display:none">
-<label>2. Files</label>
-<p id="lib" style="font-size:14px"></p>
-<p>Every picture, clip and the music already has its built-in file. To replace one, put any file in its slot, whatever it is called.</p>
-<p>Quick fill (optional): choose ONE .zip with your own files in it (or select many files). They replace the built-in ones when the file names match the slots.</p>
+<div class="card" id="files" style="display:none"><details id="fd"><summary style="cursor:pointer;font-weight:bold;font-size:17px">Add your own clips and pictures</summary>
+<p style="margin-top:10px">Anything your script uses that isn't built in shows up here as an empty slot - put any file in it, whatever it is called. Or quick fill: choose ONE .zip (or many files). A video file becomes a clip named after the file (<code>mything.mp4</code> is called with <code>3|{mything}</code>), a picture is used with <code>{img=mything}</code>, and a picture named after a character becomes their profile picture.</p>
 <input type="file" id="af" multiple>
-<div id="sl"></div>
-</div>
-<div class="card" id="chars" style="display:none">
-<label>3. Characters</label>
-<div class="row" style="margin-bottom:6px"><div><label>All profile pictures at once</label><input type="file" id="pf" multiple accept="image/*,.zip"></div><div><label>Or a whole folder</label><input type="file" id="pd" webkitdirectory></div></div>
-<p id="pm">Built-in pictures are used automatically. To change one, choose a picture for that character below. Drag a picture to move it, zoom with the slider, and choose the name colour.</p>
-<div class="grid" id="cl"></div>
-</div>
+<p style="margin:0"><label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-weight:normal"><input type="checkbox" id="showall"> Also show the built-in files (to replace them)</label></p>
+<div id="sl"></div></details></div>
+<div class="card" id="chars" style="display:none"><details id="cd"><summary style="cursor:pointer;font-weight:bold;font-size:17px">Profile pictures and name colours</summary>
+<div class="row" style="margin:10px 0 6px"><div><label>All profile pictures at once</label><input type="file" id="pf" multiple accept="image/*,.zip"></div><div><label>Or a whole folder</label><input type="file" id="pd" webkitdirectory></div></div>
+<p id="pm">Built-in characters already have their picture. New characters need one: choose it below, or select files named after the characters (bob.jpg, Bob pfp.png...). Drag a picture to move it, zoom with the slider, and choose the name colour.</p>
+<div class="grid" id="cl"></div></details></div>
 <div class="card">
 <label>Output</label>
 <div class="row">
@@ -419,6 +414,7 @@ function rgba(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8
 function accent(h){const n=parseInt(h.slice(1),16),r=(n>>16)/255,g=((n>>8)&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let hh=0,s=0;if(mx!=mn){const d=mx-mn;s=l>0.5?d/(2-mx-mn):d/(mx+mn);hh=mx==r?(g-b)/d+(g<b?6:0):mx==g?(b-r)/d+2:(r-g)/d+4;hh*=60}return `hsl(${(hh+55)%360},${Math.round(s*100)}%,${Math.round(l*100)}%)`}
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function parseFx(s){const o={};if(!s)return o;s.split(',').forEach(p=>{p=p.trim();if(!p)return;const i=p.indexOf('='),k=(i<0?p:p.slice(0,i)).trim().toLowerCase();if(i<0)o[k]=true;else{const v=p.slice(i+1).trim();o[k]=(v!==''&&!isNaN(+v))?+v:v}});return o}
+const FXN=new Set(['big','hearts','pink','fire','snow','coins','rays','img']);
 function parse(src){
  const P={title:'',music:'',slots:{},fps:24,scenes:[],speakers:[],images:[],clips:[],end:0};let t=0,cur=null,sp='',tm='';
  src.split(/\r?\n/).forEach((raw,i)=>{
@@ -427,7 +423,7 @@ function parse(src){
   const parts=l.split('|'),d=+parts[0];
   if(parts.length<2||!(d>0))throw Error('Line '+(i+1)+' should look like: 2|Name|7:01 PM|text   (or a clip: 3|CLIP|shrek)');
   const up=parts[1].trim().toUpperCase();
-  if(up=='CLIP'||parts.length==2){let f=(up=='CLIP'?parts.slice(2):parts.slice(1)).join('|').trim(),fx={};const fm=f.match(/\{([^}]*)\}\s*$/);if(fm){fx=parseFx(fm[1]);f=f.slice(0,fm.index).trim()}f=f.replace(/\|+\s*$/,'').trim();if(!f)throw Error('Line '+(i+1)+' is a clip line without a clip name');cur=null;P.scenes.push({clip:true,file:f,t0:t,end:t+d,fx});if(!P.clips.includes(f))P.clips.push(f);t+=d;return}
+  if(up=='CLIP'||parts.length==2){let f=(up=='CLIP'?parts.slice(2):parts.slice(1)).join('|').trim(),fx={};if(f[0]=='{'){const inner=f.slice(1,f.lastIndexOf('}')<0?undefined:f.lastIndexOf('}'));let nm='';inner.split(',').forEach(tk=>{tk=tk.trim();if(!tk)return;const kk=tk.split('=')[0].trim().toLowerCase();if(FXN.has(kk)||tk.includes('='))Object.assign(fx,parseFx(tk));else if(!nm)nm=tk});f=nm}else{const fm=f.match(/\{([^}]*)\}\s*$/);if(fm){fx=parseFx(fm[1]);f=f.slice(0,fm.index).trim()}}f=f.replace(/\|+\s*$/,'').trim();if(!f)throw Error('Line '+(i+1)+' is a clip line without a clip name');cur=null;P.scenes.push({clip:true,file:f,t0:t,end:t+d,fx});if(!P.clips.includes(f))P.clips.push(f);t+=d;return}
   if(parts.length<4)throw Error('Line '+(i+1)+' should look like: 2|Name|7:01 PM|text');
   const m=[null,parts[0],parts[1],parts[2],parts.slice(3).join('|')];
   let tx=m[4].trim(),fx={};const fm=tx.match(/\{([^}]*)\}\s*$/);if(fm){fx=parseFx(fm[1]);tx=tx.slice(0,fm.index).trim()}
@@ -503,8 +499,8 @@ function pickZ(g,sc,li){const b=sc.lines[li].fx.big;let z=b?Math.min(1.3,typeof 
 function lineState(sc,t){let li=0;for(let j=0;j<sc.lines.length;j++)if(sc.lines[j].t<=t)li=j;const ln=sc.lines[li],lend=li+1<sc.lines.length?sc.lines[li+1].t:sc.end,u=t-ln.t,p=clamp(u/Math.max(0.01,lend-ln.t),0,1);return{li,ln,u,p}}
 function drift(g,t,col){for(let i=0;i<3;i++){const x=W*(0.2+0.3*i)+Math.sin(t*0.25+i*2)*160,y=H*(0.3+0.2*i)+Math.cos(t*0.2+i*3)*90,r=340,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,rgba(col,0.11));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}}
 function drawMsg(g,sc,t){
- const{li,ln,u}=lineState(sc,t),{z,L:Lf}=pickZ(g,sc,sc.lines.length-1),L=layout(g,sc,li,z),Lp=li>0?layout(g,sc,li-1,z):null,uu=Math.max(0,u),ts=Math.max(0,t-sc.t0),pop=1-Math.pow(1-Math.min(1,ts/0.35),3),ge=1-Math.pow(1-Math.min(1,uu/0.25),3),hh=Lp?Lp.h+(L.h-Lp.h)*ge:L.h,bump=ln.fx.big?0.045*Math.sin(Math.PI*Math.min(1,uu/0.45)):0,zf=z*(0.94+0.06*pop+0.03*clamp(ts/Math.max(0.01,sc.end-sc.t0),0,1)+bump),col=nameColor(sc.sp);
- bg(g,col);drift(g,t,col);if(on(ln.fx,'rays',u))rays(g,t);g.fillStyle='rgba(255,255,255,0.38)';g.font='600 30px '+F;g.textAlign='center';g.fillText('# '+(ST.title||'chat'),W/2,64);g.textAlign='left';
+ const{li,ln,u}=lineState(sc,t),{z,L:Lf}=pickZ(g,sc,sc.lines.length-1),L=layout(g,sc,li,z),Lp=li>0?layout(g,sc,li-1,z):null,uu=Math.max(0,u),ts=Math.max(0,t-sc.t0),an=(ts<0.45||uu<0.5),tq=an?t:Math.floor(t*8)/8,tsq=Math.max(0,tq-sc.t0),pop=1-Math.pow(1-Math.min(1,ts/0.35),3),ge=1-Math.pow(1-Math.min(1,uu/0.25),3),hh=Lp?Lp.h+(L.h-Lp.h)*ge:L.h,bump=ln.fx.big?0.045*Math.sin(Math.PI*Math.min(1,uu/0.45)):0,zf=z*(0.94+0.06*pop+0.03*clamp(tsq/Math.max(0.01,sc.end-sc.t0),0,1)+bump),col=nameColor(sc.sp);
+ bg(g,col);drift(g,tq,col);if(on(ln.fx,'rays',u))rays(g,t);g.fillStyle='rgba(255,255,255,0.38)';g.font='600 30px '+F;g.textAlign='center';g.fillText('# '+(ST.title||'chat'),W/2,64);g.textAlign='left';
  g.save();g.globalAlpha=Math.max(0,Math.min(1,0.15+pop*1.2));g.translate(W/2,H/2);g.scale(zf,zf);g.translate(-(CX0+Lf.cw/2),0);
  const y0=-Lf.h/2,cw=Lf.cw;
  g.fillStyle='rgba(0,0,0,0.35)';rr(g,CX0,y0+12,cw,hh,30);g.fill();
@@ -529,12 +525,12 @@ function drawClip(g,sc,t){
 const FXK=['pink','hearts','snow','coins','fire','rays'];
 function frameKey(P,t){const sc=sceneAt(P,t);
  if(sc.clip){const a=ST.clip[sc.file];if((a&&a.video)||FXK.some(k=>on(sc.fx,k,t-sc.t0)))return null;return sc.t0+'c'+t}
- const{li,ln,u,p}=lineState(sc,t);if(FXK.some(k=>on(ln.fx,k,u)))return null;return sc.t0+'m'+li+'q'+p}
+ const{li,ln,u}=lineState(sc,t);if(FXK.some(k=>on(ln.fx,k,u))||(t-sc.t0)<0.45||u<0.5)return null;return sc.t0+'m'+li+'s'+Math.floor(t*8)}
 function drawFrame(g,P,t){const sc=sceneAt(P,t);g.save();try{if(sc.clip)drawClip(g,sc,t);else drawMsg(g,sc,t)}finally{g.restore();g.globalAlpha=1}}
 //CORE-END
-const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d');
+const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d',{alpha:false});
 const say=t=>$('m').textContent=t;
-const VER='v15';const BUILD='v15 - build 2026-12-16 L (clips trimmed, built-in files)';
+const VER='v16';const BUILD='v16 - build 2026-12-17 (clips called like effects, faster encode)';
 const _mc=new MessageChannel();
 document.getElementById('vt').textContent='Updated code running: '+BUILD+'  |  page opened '+new Date().toLocaleTimeString();console.log('Script to Video',BUILD);
 let ABORT=false,LASTPROG=0,CURT=0,WD=null;
@@ -551,10 +547,12 @@ let url='',ext='mp4',P=null,FILES={},SL={},busy=false;
 const key=n=>n.toLowerCase().replace(/\.[^.]+$/,'');
 let EMBF={};
 function baseFiles(){const o={};for(const k in EMBF){o[k]=EMBF[k];const kk=key(k);if(!o[kk])o[kk]=EMBF[k]}return o}
-const EMBREADY=(async()=>{try{$('lib').textContent='Built-in clips: '+LIBINFO.clips.join(', ')+'.  Built-in pictures ({img=name}): '+LIBINFO.pics.join(', ')+'.'}catch(e){}try{for(const n in EMB){const b=await (await fetch(EMB[n])).blob();const f=new File([b],n,{type:b.type});f._emb=true;EMBF[n.toLowerCase()]=f}}catch(e){console.warn('built-in files',e)}FILES=baseFiles()})();
+const EMBREADY=(async()=>{try{$('lib').textContent='Clips (use like 3|{name}): '+LIBINFO.clips.join(', ')+'.  Pictures (use {img=name}): '+LIBINFO.pics.join(', ')+'.'}catch(e){}try{for(const n in EMB){const b=await (await fetch(EMB[n])).blob();const f=new File([b],n,{type:b.type});f._emb=true;EMBF[n.toLowerCase()]=f}}catch(e){console.warn('built-in files',e)}FILES=baseFiles()})();
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const isVid=f=>f.type.startsWith('video')||/\.(mp4|mov|webm|m4v)$/i.test(f.name);
 const isAud=f=>f.type.startsWith('audio')||/\.(mp3|m4a|aac|wav|ogg)$/i.test(f.name);
+$('showall').onchange=()=>{if(P)buildSlots()};
+const DEFSCRIPT=$('s').value;$('clr').onclick=()=>{$('s').value='';$('s').focus()};$('ex').onclick=()=>{$('s').value=DEFSCRIPT};
 $('pf').onchange=e=>pfLoad(e.target.files);$('pd').onchange=e=>pfLoad(e.target.files);
 $('f').onchange=async e=>{if(e.target.files[0]){$('s').value=await e.target.files[0].text();$('go').click()}};
 const loadImg=f=>new Promise(r=>{let d=0;const fin=v=>{if(d)return;d=1;clearTimeout(to);r(v)},to=setTimeout(()=>fin(null),20000),im=new Image();im.onload=()=>fin(im);im.onerror=()=>fin(null);im.src=URL.createObjectURL(f)});
@@ -568,7 +566,7 @@ async function pfLoad(list){const pm=$('pm');pm.textContent='Reading pictures...
  AVF={};fl.forEach(f=>{if(IMGRE.test(f.name))AVF[f.name.toLowerCase()]=f});const r=await autoAvatars();
  pm.textContent=r.hit.length+' of '+(r.hit.length+r.miss.length)+' characters filled automatically'+(r.miss.length?'. Still missing: '+r.miss.join(', ')+' - choose those by hand below.':'. Drag or zoom any picture below to adjust it.')}
 function fileFor(k){return SL[k]||FILES[k.toLowerCase()]||FILES[key(k)]||null}
-const picFor=n=>SL['i:'+n]||FILES['pic_'+n.toLowerCase()]||null;
+const picFor=n=>SL['i:'+n]||FILES['pic_'+n.toLowerCase()]||(FILES[n.toLowerCase()]&&IMGRE.test(FILES[n.toLowerCase()].name)?FILES[n.toLowerCase()]:null);
 const clipFor=n=>SL['c:'+n]||FILES[n.toLowerCase()]||FILES[key(n)]||null;
 async function loadAssets(p){
  const miss=[],L=k=>(p.slots[k]||k);
@@ -584,6 +582,7 @@ function setThumb(d,f){const th=d.querySelector('.th');th.innerHTML='';if(!f){th
  d.querySelector('i').textContent=f._emb?'✓ built in':'✓ '+f.name}
 function slotRow(kind,k,label,sub,accept){
  const sk=kind=='m'?'music':kind+':'+k,get=()=>SL[sk]||(kind=='i'?picFor(k):kind=='c'?clipFor(k):fileFor('music'));
+ {const f0=get();if(f0&&f0._emb&&!$('showall').checked)return}
  const d=document.createElement('div');d.className='slot';d.innerHTML='<div class="th"></div><div class="si"><b></b><span></span><i></i></div><input type="file">';
  d.querySelector('b').textContent=label;d.querySelector('span').textContent=sub;const fi=d.querySelector('input');fi.accept=accept;
  fi.onchange=()=>{const f=fi.files[0];if(!f)return;SL[sk]=f;if(kind=='i')delete ST.img[k];if(kind=='c'){releaseVids(null);delete ST.clip[k]}setThumb(d,f);refreshMissing()};
@@ -631,10 +630,11 @@ function buildChars(){
 $('go').onclick=async()=>{
  try{P=parse($('s').value)}catch(e){return say(e.message)}
  say('Loading built-in files...');await EMBREADY;
- ST.title=P.title;buildSlots();buildChars();autoAvatars();$('files').style.display='block';$('chars').style.display='block';$('gen').disabled=false;
+ ST.title=P.title;buildSlots();buildChars();const av=await autoAvatars();$('files').style.display='block';$('chars').style.display='block';$('gen').disabled=false;
  say('Loading files...');await loadAssets(P);
  const sc=$('sc');sc.style.display='block';sc.max=P.end;sc.value=0;c.style.display='block';$('v').style.display='none';await preview(0);
- refreshMissing();$('files').scrollIntoView({behavior:'smooth'});
+ const needN=P.images.filter(k=>!picFor(k)).length+P.clips.filter(k=>!clipFor(k)).length;$('fd').open=needN>0;$('cd').open=av.miss.length>0;
+ say((needN?needN+' clip/picture name(s) in your script are not built in - add them under "Add your own clips and pictures". ':'')+(av.miss.length?'No profile picture yet for: '+av.miss.join(', ')+' - add them under "Profile pictures and name colours". ':'')+(needN||av.miss.length?'':'Ready. ')+P.scenes.length+' scenes, '+mmss(P.end)+' long. Click Generate video (or drag the slider to preview).');
 };
 function seekV(v,t){return new Promise(r=>{
  if(!isFinite(t)||t<0)t=0;
@@ -701,12 +701,14 @@ $('gen').onclick=async()=>{
   let err=null,enc=null,retries=0,needKey=false;
   const mk=sw=>{const e=new VideoEncoder({output:(k,m)=>mx.addVideoChunk(k,m),error:er=>{err=er}});e.configure(sw?{...cfg,hardwareAcceleration:'prefer-software'}:cfg);return e};
   enc=mk(false);
-  const n=Math.max(1,Math.round(P.end*fps)),t0=performance.now();let last=null;
+  const n=Math.max(1,Math.round(P.end*fps)),t0=performance.now();let last=null,base=null;
   for(let i=0;i<n;i++){
    if(ABORT)throw Error('Cancelled');
    const t=i/fps,k=frameKey(P,t);CURT=t;LASTPROG=performance.now();
-   if(k===null||k!==last){try{await renderAt(x,t)}catch(e){console.warn('frame problem at',t,e)}last=k}
-   const f=new VideoFrame(c,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});
+   const fresh=(k===null||k!==last);if(fresh){try{await renderAt(x,t)}catch(e){console.warn('frame problem at',t,e)}last=k}
+   const ts=Math.round(i*1e6/fps),du=Math.round(1e6/fps);let f;
+   if(k===null){if(base){base.close();base=null}f=new VideoFrame(c,{timestamp:ts,duration:du})}
+   else{if(fresh||!base){if(base)base.close();base=new VideoFrame(c,{timestamp:ts,duration:du})}f=new VideoFrame(base,{timestamp:ts,duration:du})}
    for(let a=0;;a++){
     try{if(err||enc.state==='closed')throw err||Error('encoder closed');enc.encode(f,{keyFrame:needKey||i%(fps*3)===0});needKey=false;break}
     catch(e){console.warn('encoder problem',err||e);if(a>=3||++retries>8){f.close();throw Error('Video encoder failed: '+((err&&err.message)||e.message))}
@@ -716,6 +718,7 @@ $('gen').onclick=async()=>{
    if(enc.encodeQueueSize>12){const qt=performance.now();while(enc.encodeQueueSize>4&&!err&&enc.state!=='closed'&&performance.now()-qt<8000)await tick()}
    if(i%10===0){const sc0=sceneAt(P,t),p=i/n,el=(performance.now()-t0)/1000;$('pb').style.width=p*100+'%';say(note+(document.hidden?'TAB HIDDEN - switch back to this tab. ':'')+'Rendering '+Math.round(p*100)+'% ['+(sc0.clip?sc0.file:'chat')+' @'+mmss(t)+'] '+(p>0.03?'(about '+Math.round(el/p-el)+'s left)':'')+' - keep this tab open');await tick()}
   }
+  if(base){base.close();base=null}
   try{await withTimeout(enc.flush(),120000,'timed out')}catch(e){throw Error('Video encoder failed at the end: '+((err&&err.message)||e.message))}
   if(acfg){say('Adding music...');const ae=new AudioEncoder({output:(k,m)=>mx.addAudioChunk(k,m),error:e=>err=e});ae.configure(acfg);
    const ch2=acfg.numberOfChannels,sr=ab.sampleRate,tot=Math.min(ab.length,Math.round(P.end*sr)),B=16384,d0=ab.getChannelData(0),d1=ch2>1?ab.getChannelData(1):null;
